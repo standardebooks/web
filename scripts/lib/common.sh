@@ -827,3 +827,16 @@ Require(){
 		ExitWithError "[command]$1[/] isn't installed.${suggestion}";
 	}
 }
+
+# Start a persistent SSH master for the given host before parallel jobs can race to create it.
+StartSshMaster(){
+	local host="${1}"
+	local sshConfig
+
+	sshConfig=$(ssh -G "${host}" 2> /dev/null)
+	if [[ "${sshConfig}" == *$'\ncontrolmaster auto\n'* &&
+		"${sshConfig}" == *$'\ncontrolpath '* &&
+		"${sshConfig}" =~ $'\ncontrolpersist '(yes|[1-9][0-9]*)($'\n'|$) ]]; then
+		ssh -O check "${host}" 2> /dev/null || ssh -fN -o BatchMode=yes "${host}"
+	fi
+}
