@@ -10,7 +10,12 @@ try{
 	$urlName = Http::$Request->QueryString->Get('contributor-url-name');
 	if($urlName !== null){
 		$identifier = $urlName;
-		$contributor = Contributor::GetByUrlName($urlName);
+		try{
+			$contributor = Contributor::GetByUrlName($urlName);
+		}
+		catch(Exceptions\ContributorNotFoundException){
+			$contributor = Contributor::GetByAlternateUrlName($urlName);
+		}
 	}
 	else{
 		// Use a query parameter because Apache merges consecutive path slashes and rejects encoded path slashes by default.

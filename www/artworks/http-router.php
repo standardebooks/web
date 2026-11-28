@@ -25,7 +25,7 @@ else{
 				header('location: ' . $artwork->Url);
 				exit();
 			}
-			catch(Exceptions\ArtistNotFoundException){
+			catch(Exceptions\ContributorNotFoundException){
 				// The artwork is really not found, throw the original exception.
 				throw $ex;
 			}

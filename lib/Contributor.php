@@ -8,13 +8,11 @@ class Contributor{
 	public int $ContributorId;
 	public DateTimeImmutable $CreatedAt;
 	public DateTimeImmutable $UpdatedAt;
-	public int $EbookId;
 	public string $Name;
 	public string $UrlName;
 	public ?string $SortName = null;
 	public ?string $WikipediaUrl = null;
 	public Enums\MarcRole $MarcRole;
-	public ?string $FullName = null;
 	public ?string $MetadataXmlFragment = null;
 	public ?string $NacoafUrl = null;
 	public bool $IsPdContributor = false;
@@ -26,11 +24,55 @@ class Contributor{
 	public bool $IsDeathYearCirca = false;
 	public bool $IsDeathYearResearched = false;
 
+	/** @var array<string>|null The cached alternate names, or `null` if they have not been loaded. */
+	protected ?array $_AlternateNames = null;
+
+	/** @var array<string> $AlternateNames */
+	public array $AlternateNames{
+		get{
+			if($this->_AlternateNames === null){
+				$this->_AlternateNames = [];
+
+				if(isset($this->ContributorId)){
+					$result = Db::Query('
+						select Name
+						from ContributorAlternateNames
+						where ContributorId = ?
+						order by Name
+					', [$this->ContributorId]);
+
+					foreach($result as $row){
+						$this->_AlternateNames[] = $row->Name;
+					}
+				}
+			}
+
+			return $this->_AlternateNames;
+		}
+		set{
+			$this->_AlternateNames = $value;
+		}
+	}
+
 	/** The contributor's URL when their MARC role is author. */
 	public ?string $Url{
 		get{
-			if($this->MarcRole == Enums\MarcRole::Author){
+			if(isset($this->MarcRole) && $this->MarcRole == Enums\MarcRole::Author){
 				return '/ebooks/' . $this->UrlName;
+			}
+
+			return null;
+		}
+	}
+
+	/** The first alternate name from the ebook metadata, as used in the OPDS feed and ebook search. */
+	public ?string $EbookAlternateName{
+		get{
+			if(preg_match('~<meta\b[^>]*\sproperty="schema:alternateName"[^>]*>([^<]*)</meta>~u', $this->MetadataXmlFragment ?? '', $matches)){
+				$name = trim(html_entity_decode($matches[1], ENT_QUOTES | ENT_XML1, 'utf-8'));
+				if($name !== ''){
+					return $name;
+				}
 			}
 
 			return null;
@@ -61,8 +103,7 @@ class Contributor{
 	 */
 	public static function GetAllByMarcRole(Enums\MarcRole $marcRole): array{
 		return Db::Query('
-			select
-			*
+			select Contributors.*, MarcRole, SortOrder, IsDisplayed
 			from Contributors
 			inner join EbookContributors using (ContributorId)
 			where MarcRole = ?
@@ -88,16 +129,12 @@ class Contributor{
 	}
 
 	/**
-	 * Normalize and validate the contributor's metadata and ebook credit.
+	 * Normalize and validate the contributor's shared metadata.
 	 *
-	 * @throws Exceptions\ContributorInvalidException If the contributor's metadata or credit is invalid.
+	 * @throws Exceptions\ContributorInvalidException If the contributor's shared metadata is invalid.
 	 */
 	public function Validate(): void{
 		$error = new Exceptions\ContributorInvalidException();
-
-		if(!isset($this->EbookId)){
-			$error->Add(new Exceptions\ContributorEbookIdRequiredException());
-		}
 
 		$this->Name = trim($this->Name ?? '');
 		if($this->Name == ''){
@@ -108,11 +145,18 @@ class Contributor{
 			$this->Name = str_replace('\'', '’', $this->Name);
 		}
 
+		if(mb_strlen($this->Name, 'utf-8') > EBOOKS_MAX_STRING_LENGTH){
+			$error->Add(new Exceptions\StringTooLongException('Contributor Name'));
+		}
+
 		if(isset($this->UrlName)){
 			$this->UrlName = trim($this->UrlName);
 
 			if($this->UrlName == ''){
 				$error->Add(new Exceptions\ContributorUrlNameRequiredException());
+			}
+			elseif(mb_strlen($this->UrlName, 'utf-8') > EBOOKS_MAX_STRING_LENGTH){
+				$error->Add(new Exceptions\StringTooLongException('Contributor URL Name'));
 			}
 		}
 		else{
@@ -124,9 +168,15 @@ class Contributor{
 			$this->SortName = null;
 		}
 
-		$this->FullName = trim($this->FullName ?? '');
-		if($this->FullName == ''){
-			$this->FullName = null;
+		if($this->SortName !== null && mb_strlen($this->SortName, 'utf-8') > EBOOKS_MAX_STRING_LENGTH){
+			$error->Add(new Exceptions\StringTooLongException('Contributor Sort Name'));
+		}
+
+		foreach($this->AlternateNames as $alternateName){
+			if(mb_strlen($alternateName, 'utf-8') > EBOOKS_MAX_STRING_LENGTH || strlen(Formatter::MakeUrlSafe($alternateName)) > EBOOKS_MAX_STRING_LENGTH){
+				$error->Add(new Exceptions\StringTooLongException('Contributor Alternate Name'));
+				break;
+			}
 		}
 
 		$this->WikipediaUrl = trim($this->WikipediaUrl ?? '');
@@ -159,8 +209,14 @@ class Contributor{
 			}
 		}
 
-		if(!isset($this->SortOrder)){
-			$error->Add(new Exceptions\ContributorSortOrderRequiredException());
+		if($this->Name == 'Anonymous'){
+			$this->DeathYear = null;
+		}
+
+		$thisYear = intval(NOW->format('Y'));
+		// Death years are stored in a signed SMALLINT. Negative years represent B.C.
+		if($this->DeathYear !== null && ($this->DeathYear < -32768 || $this->DeathYear === 0 || $this->DeathYear > $thisYear + 50)){
+			$error->Add(new Exceptions\DeathYearInvalidException());
 		}
 
 		if($error->HasExceptions){
@@ -169,19 +225,19 @@ class Contributor{
 	}
 
 	/**
-	 * Create or update the contributor's shared metadata and add their ebook credit.
+	 * Create the contributor, or update matching shared metadata when matching is enabled.
 	 *
-	 * @throws Exceptions\ContributorInvalidException If the contributor's metadata or credit is invalid.
+	 * @throws Exceptions\ContributorInvalidException If the contributor's shared metadata is invalid.
 	 * @throws Exceptions\ContributorExistsException If another contributor already has the same NACOAF URL.
 	 */
-	public function Create(bool $copyFromExistingName): void{
+	public function Create(bool $copyFromExistingName = false, bool $matchExisting = true): void{
 		if($copyFromExistingName){
 			try{
 				// This is useful when adding new placeholders for authors who already exist with detailed metadata.
 				$existingContributor = Contributor::GetByUrlName($this->UrlName);
 				$this->SortName = $existingContributor->SortName;
 				$this->WikipediaUrl = $existingContributor->WikipediaUrl;
-				$this->FullName = $existingContributor->FullName;
+				$this->AlternateNames = array_merge($this->AlternateNames, $existingContributor->AlternateNames);
 				$this->MetadataXmlFragment = $existingContributor->MetadataXmlFragment;
 				$this->NacoafUrl = $existingContributor->NacoafUrl;
 				$this->DeathYear = $existingContributor->DeathYear;
@@ -193,28 +249,34 @@ class Contributor{
 		}
 
 		$this->Validate();
-		Db::Transaction(function(): void{
-			// Match the strongest available identity without merging distinct people who share a name.
-			$condition = 'NacoafUrl is null and WikipediaUrl is null and Name = ?';
-			$identity = $this->Name;
-			if($this->NacoafUrl !== null){
-				$condition = 'NacoafUrl = ?';
-				$identity = $this->NacoafUrl;
-			}
-			elseif($this->WikipediaUrl !== null){
-				$condition = 'NacoafUrl is null and WikipediaUrl = ?';
-				$identity = $this->WikipediaUrl;
+		$alternateNames = $this->AlternateNames;
+		Db::Transaction(function() use ($alternateNames, $matchExisting): void{
+			$contributorId = 0;
+			if($matchExisting){
+				// Match the strongest available identity without merging distinct people who share a name.
+				$condition = 'NacoafUrl is null and WikipediaUrl is null and Name = ?';
+				$identity = $this->Name;
+				if($this->NacoafUrl !== null){
+					$condition = 'NacoafUrl = ?';
+					$identity = $this->NacoafUrl;
+				}
+				elseif($this->WikipediaUrl !== null){
+					$condition = 'NacoafUrl is null and WikipediaUrl = ?';
+					$identity = $this->WikipediaUrl;
+				}
+
+				$contributorId = Db::QueryInt('select ContributorId from Contributors where ' . $condition . ' order by ContributorId limit 1 for update', [$identity]);
 			}
 
-			$contributorId = Db::QueryInt('select ContributorId from Contributors where ' . $condition . ' order by ContributorId limit 1 for update', [$identity]);
-			$parameters = [$this->Name, $this->UrlName, $this->SortName, $this->WikipediaUrl, $this->FullName, $this->MetadataXmlFragment, $this->NacoafUrl];
+			$parameters = [$this->Name, $this->UrlName, $this->SortName, $this->WikipediaUrl, $this->MetadataXmlFragment, $this->NacoafUrl];
+
 			try{
 				if($contributorId == 0){
-					$contributorId = Db::QueryInt('insert into Contributors (Name, UrlName, SortName, WikipediaUrl, FullName, MetadataXmlFragment, NacoafUrl, IsPdContributor) values (?, ?, ?, ?, ?, ?, ?, ?) returning ContributorId', array_merge($parameters, [$this->IsPdContributor]));
+					$contributorId = Db::QueryInt('insert into Contributors (Name, UrlName, SortName, WikipediaUrl, MetadataXmlFragment, NacoafUrl, IsPdContributor, DeathYear, IsDeathYearCirca, IsDeathYearResearched) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning ContributorId', array_merge($parameters, [$this->IsPdContributor, $this->DeathYear, $this->IsDeathYearCirca, $this->IsDeathYearResearched]));
 				}
 				else{
 					$parameters[] = $contributorId;
-					Db::Query('update Contributors set Name = ?, UrlName = ?, SortName = ?, WikipediaUrl = ?, FullName = ?, MetadataXmlFragment = ?, NacoafUrl = ? where ContributorId = ?', $parameters);
+					Db::Query('update Contributors set Name = ?, UrlName = ?, SortName = ?, WikipediaUrl = ?, MetadataXmlFragment = ?, NacoafUrl = ? where ContributorId = ?', $parameters);
 				}
 			}
 			catch(Exceptions\DuplicateDatabaseKeyException $ex){
@@ -222,8 +284,68 @@ class Contributor{
 			}
 
 			$this->ContributorId = $contributorId;
-			Db::Query('insert into EbookContributors (EbookId, ContributorId, MarcRole, SortOrder, IsDisplayed) values (?, ?, ?, ?, ?)', [$this->EbookId, $this->ContributorId, $this->MarcRole, $this->SortOrder, $this->IsDisplayed]);
+			foreach($alternateNames as $alternateName){
+				Db::Query('
+					insert into ContributorAlternateNames (ContributorId, Name, UrlName)
+					values (?, ?, ?)
+					on duplicate key update Name = ContributorAlternateNames.Name
+				', [$contributorId, $alternateName, Formatter::MakeUrlSafe($alternateName)]);
+			}
+
+			// Keep the complete name list available for search indexing and for retries of the enclosing ebook transaction.
+			$this->_AlternateNames = null;
+			$this->_AlternateNames = $this->AlternateNames;
 		});
+	}
+
+	/**
+	 * Save the contributor's death year and preserve any recorded research status.
+	 *
+	 * @throws Exceptions\ContributorInvalidException If the contributor's metadata is invalid.
+	 * @throws Exceptions\ContributorNotFoundException If the contributor has not been created.
+	 */
+	public function Save(): void{
+		$this->Validate();
+		if(!isset($this->ContributorId)){
+			throw new Exceptions\ContributorNotFoundException();
+		}
+
+		Db::Query('
+			update Contributors
+			set DeathYear = ?, IsDeathYearResearched = IsDeathYearResearched or ?
+			where ContributorId = ?
+		', [$this->DeathYear, $this->IsDeathYearResearched, $this->ContributorId]);
+	}
+
+	/**
+	 * Add this contributor's credit to an ebook.
+	 *
+	 * @throws Exceptions\ContributorInvalidException If the ebook or credit details are missing.
+	 */
+	public function LinkToEbook(int $ebookId): void{
+		$error = new Exceptions\ContributorInvalidException();
+		
+		if($ebookId <= 0){
+			$error->Add(new Exceptions\ContributorEbookIdRequiredException());
+		}
+		
+		if(!isset($this->ContributorId)){
+			$error->Add(new Exceptions\ContributorNotFoundException());
+		}
+		
+		if(!isset($this->MarcRole)){
+			$error->Add(new Exceptions\FieldInvalidException('Contributor MARC role required.'));
+		}
+
+		if(!isset($this->SortOrder)){
+			$error->Add(new Exceptions\ContributorSortOrderRequiredException());
+		}
+
+		if($error->HasExceptions){
+			throw $error;
+		}
+
+		Db::Query('insert into EbookContributors (EbookId, ContributorId, MarcRole, SortOrder, IsDisplayed) values (?, ?, ?, ?, ?)', [$ebookId, $this->ContributorId, $this->MarcRole, $this->SortOrder, $this->IsDisplayed]);
 	}
 
 	/**
@@ -306,7 +428,21 @@ class Contributor{
 	// ***********
 
 	/**
-	 * Find a contributor by internal ID, NACOAF URL, Wikipedia URL, or name, in that order.
+	 * Delete contributors with no ebook credits or artworks.
+	 */
+	public static function DeleteUnused(): void{
+		Db::Query('
+			delete c, an
+			from Contributors c
+				left join ContributorAlternateNames an using (ContributorId)
+				left join EbookContributors ec using (ContributorId)
+				left join Artworks a using (ContributorId)
+			where ec.ContributorId is null and a.ContributorId is null
+		');
+	}
+
+	/**
+	 * Find an ebook contributor by internal ID, NACOAF URL, Wikipedia URL, canonical name, or alternate name, in that order.
 	 *
 	 * @throws Exceptions\ContributorNotFoundException If no contributor matches the identifier.
 	 * @throws Exceptions\AmbiguousContributorException If multiple contributors match the identifier.
@@ -322,7 +458,13 @@ class Contributor{
 		}
 
 		foreach($columns as $column){
-			$contributors = Db::Query('select * from Contributors where ' . $column . ' = ? order by ContributorId', [$identifier], Contributor::class);
+			$contributors = Db::Query('
+				select *
+				from Contributors
+				where ' . $column . ' = ?
+					and exists (select 1 from EbookContributors ec where ec.ContributorId = Contributors.ContributorId)
+				order by ContributorId
+			', [$identifier], Contributor::class);
 			if(sizeof($contributors) > 1){
 				throw new Exceptions\AmbiguousContributorException($contributors);
 			}
@@ -331,7 +473,56 @@ class Contributor{
 			}
 		}
 
-		throw new Exceptions\ContributorNotFoundException();
+		return self::GetByAlternateName($identifier);
+	}
+
+	/**
+	 * Find a contributor by an alternate name.
+	 * Only contributors with at least one ebook credit are searched.
+	 *
+	 * @throws Exceptions\ContributorNotFoundException If no ebook contributor uses the alternate name.
+	 * @throws Exceptions\AmbiguousContributorException If multiple ebook contributors use the alternate name.
+	 */
+	public static function GetByAlternateName(string $name): Contributor{
+		return self::GetByAlternateNameColumn('Name', $name);
+	}
+
+	/**
+	 * Find a contributor by the URL slug of an alternate name.
+	 * Only contributors with at least one ebook credit are searched.
+	 *
+	 * @throws Exceptions\ContributorNotFoundException If no ebook contributor uses the alternate URL name.
+	 * @throws Exceptions\AmbiguousContributorException If multiple ebook contributors use the alternate URL name.
+	 */
+	public static function GetByAlternateUrlName(string $urlName): Contributor{
+		return self::GetByAlternateNameColumn('UrlName', $urlName);
+	}
+
+	/**
+	 * Resolve a unique ebook contributor using the given alternate-name column.
+	 *
+	 * @param 'Name'|'UrlName' $column
+	 * @throws Exceptions\ContributorNotFoundException If no ebook contributor matches the value.
+	 * @throws Exceptions\AmbiguousContributorException If multiple ebook contributors match the value.
+	 */
+	private static function GetByAlternateNameColumn(string $column, string $value): Contributor{
+		$contributors = Db::Query('
+			select *
+			from Contributors
+			where exists (
+				select *
+				from ContributorAlternateNames an
+				where an.ContributorId = Contributors.ContributorId and an.' . $column . ' = ?
+			)
+				and exists (select * from EbookContributors ec where ec.ContributorId = Contributors.ContributorId)
+			order by ContributorId
+		', [$value], Contributor::class);
+
+		if(sizeof($contributors) > 1){
+			throw new Exceptions\AmbiguousContributorException($contributors);
+		}
+
+		return $contributors[0] ?? throw new Exceptions\ContributorNotFoundException();
 	}
 
 	/**
@@ -340,7 +531,7 @@ class Contributor{
 	 * @return array<Contributor>
 	 */
 	public static function GetDistinctByMarcRole(Enums\MarcRole $marcRole): array{
-		return Db::Query('select * from Contributors inner join EbookContributors using (ContributorId) where MarcRole = ? group by UrlName', [$marcRole], Contributor::class);
+		return Db::Query('select Contributors.*, MarcRole, SortOrder, IsDisplayed from Contributors inner join EbookContributors using (ContributorId) where MarcRole = ? group by UrlName', [$marcRole], Contributor::class);
 	}
 
 	/**
@@ -352,13 +543,20 @@ class Contributor{
 	 * @return array<Contributor>
 	 */
 	public static function GetAllByUrlNameAndMarcRole(array $urlNames, Enums\MarcRole $marcRole): array{
-		return Db::Query('select * from Contributors inner join EbookContributors using (ContributorId) where UrlName in ' . Db::CreateSetSql($urlNames) . ' and MarcRole = ? group by UrlName order by field(UrlName, ' . str_replace(['(', ')'], '', Db::CreateSetSql($urlNames)) . ')', array_merge($urlNames, [$marcRole], $urlNames), Contributor::class);
+		return Db::Query('select Contributors.*, MarcRole, SortOrder, IsDisplayed from Contributors inner join EbookContributors using (ContributorId) where UrlName in ' . Db::CreateSetSql($urlNames) . ' and MarcRole = ? group by UrlName order by field(UrlName, ' . str_replace(['(', ')'], '', Db::CreateSetSql($urlNames)) . ')', array_merge($urlNames, [$marcRole], $urlNames), Contributor::class);
 	}
 
 	/**
+	 * Look up an ebook contributor by URL name.
 	 * @throws Exceptions\ContributorNotFoundException If the `Contributor` can't be found.
 	 */
 	public static function GetByUrlName(string $urlName): Contributor{
-		return Db::Query('select * from Contributors where UrlName = ? limit 1', [$urlName], Contributor::class)[0] ?? throw new Exceptions\ContributorNotFoundException();
+		return Db::Query('
+			select *
+			from Contributors
+			where UrlName = ?
+				and exists (select 1 from EbookContributors ec where ec.ContributorId = Contributors.ContributorId)
+			limit 1
+		', [$urlName], Contributor::class)[0] ?? throw new Exceptions\ContributorNotFoundException();
 	}
 }

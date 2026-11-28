@@ -86,13 +86,8 @@ try{
 		$ebook->ProjectInProgress->Save();
 	}
 
-	// Delete contributors who are no longer attached to any ebook.
-	Db::Query('
-		delete c
-		from Contributors c
-			left join EbookContributors ec using (ContributorId)
-		where ec.ContributorId is null
-	');
+	// Delete contributors who are no longer attached to any ebook or artwork.
+	Contributor::DeleteUnused();
 }
 catch(Exceptions\AppException $ex){
 	Cli::ExitWithError("An exception occurred when updating the ebook database:\n\t" . get_class($ex) . ": " . $ex->getMessage());

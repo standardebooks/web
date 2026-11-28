@@ -17,7 +17,7 @@ final class Artwork{
 
 	public int $ArtworkId;
 	public string $Name = '';
-	public int $ArtistId;
+	public int $ContributorId;
 	public ?int $CompletedYear = null;
 	public bool $CompletedYearIsCirca = false;
 	public DateTimeImmutable $CreatedAt;
@@ -52,13 +52,13 @@ final class Artwork{
 
 	public Artist $Artist{
 		/**
-		 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+		 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 		 */
 		get{
-			if(!isset($this->Artist) && isset($this->ArtistId)){
-				$this->Artist = Artist::Get($this->ArtistId);
+			if(!isset($this->Artist) && isset($this->ContributorId)){
+				$this->Artist = Artist::Get($this->ContributorId);
 			}
-			elseif(!isset($this->ArtistId) && !isset($this->Artist)){
+			elseif(!isset($this->ContributorId) && !isset($this->Artist)){
 				$this->Artist = new Artist();
 			}
 
@@ -68,7 +68,7 @@ final class Artwork{
 
 	public string $Url{
 		/**
-		 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+		 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 		 */
 		get{
 			return '/artworks/' . $this->Artist->UrlName . '/' . $this->UrlName;
@@ -77,7 +77,7 @@ final class Artwork{
 
 	public string $EditUrl{
 		/**
-		 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+		 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 		 */
 		get{
 			return $this->Url . '/edit';
@@ -334,7 +334,7 @@ final class Artwork{
 
 	/**
 	 * @throws Exceptions\ArtworkInvalidException
-	 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+	 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 	 */
 	protected function Validate(?string $imagePath = null, bool $isImageRequired = true): void{
 		$thisYear = intval(NOW->format('Y'));
@@ -828,10 +828,11 @@ final class Artwork{
 	/**
 	 * @throws Exceptions\ArtworkInvalidException
 	 * @throws Exceptions\ArtworkTagInvalidException
-	 * @throws Exceptions\ArtistInvalidException
+	 * @throws Exceptions\ContributorInvalidException If the artist metadata is invalid.
+	 * @throws Exceptions\ContributorExistsException If the artist has a conflicting NACOAF URL.
 	 * @throws Exceptions\ImageUploadInvalidException
 	 * @throws Exceptions\ArtworkExistsException
-	 * @throws Exceptions\ArtistNotFoundException
+	 * @throws Exceptions\ContributorNotFoundException
 	 */
 	public function Create(?string $imagePath = null): void{
 		$this->Validate($imagePath, true);
@@ -840,8 +841,8 @@ final class Artwork{
 		$doesArtworkExist = Db::QueryBool('select exists(
 							select *
 							from Artworks
-							inner join Artists using (ArtistId)
-							where Artworks.UrlName = ? and Artists.UrlName = ?
+							inner join Contributors using (ContributorId)
+							where Artworks.UrlName = ? and Contributors.UrlName = ?
 						)', [$this->UrlName, $this->Artist->UrlName]);
 
 		if($doesArtworkExist){
@@ -865,9 +866,11 @@ final class Artwork{
 
 				$this->Artist = Artist::GetOrCreate($this->Artist);
 
+				$this->ContributorId = $this->Artist->ContributorId;
+
 				$this->ArtworkId = Db::QueryInt('
 					insert into
-					Artworks (ArtistId, Name, UrlName, CompletedYear, CompletedYearIsCirca, CreatedAt, UpdatedAt, Status, SubmitterUserId, ReviewerUserId, IsAutoReviewed, MuseumUrl,
+					Artworks (ContributorId, Name, UrlName, CompletedYear, CompletedYearIsCirca, CreatedAt, UpdatedAt, Status, SubmitterUserId, ReviewerUserId, IsAutoReviewed, MuseumUrl,
 					                      PublicationYear, PublicationYearPageUrl, CopyrightPageUrl, ArtworkPageUrl, IsPublishedInUs,
 					                      EbookId, MimeType, Exception, Notes)
 					values (?,
@@ -892,7 +895,7 @@ final class Artwork{
 					        ?,
 					        ?)
 					returning ArtworkId
-				', [$this->Artist->ArtistId, $this->Name, $this->UrlName, $this->CompletedYear, $this->CompletedYearIsCirca,
+				', [$this->Artist->ContributorId, $this->Name, $this->UrlName, $this->CompletedYear, $this->CompletedYearIsCirca,
 						$this->CreatedAt, $this->UpdatedAt, $this->Status, $this->SubmitterUserId, $this->ReviewerUserId, $this->IsAutoReviewed, $this->MuseumUrl, $this->PublicationYear, $this->PublicationYearPageUrl,
 						$this->CopyrightPageUrl, $this->ArtworkPageUrl, $this->IsPublishedInUs, $this->EbookId, $this->MimeType, $this->Exception, $this->Notes]
 				);
@@ -931,13 +934,17 @@ final class Artwork{
 	 * Save this artwork and its shared artist metadata.
 	 *
 	 * @throws Exceptions\ArtworkInvalidException
-	 * @throws Exceptions\ArtistInvalidException
+	 * @throws Exceptions\ContributorInvalidException If the artist metadata is invalid.
+	 * @throws Exceptions\ContributorExistsException If the artist has a conflicting NACOAF URL.
 	 * @throws Exceptions\ArtworkTagInvalidException
 	 * @throws Exceptions\ImageUploadInvalidException
-	 * @throws Exceptions\ArtistNotFoundException
+	 * @throws Exceptions\ContributorNotFoundException
 	 */
 	public function Save(?string $imagePath = null): void{
-		$this->UrlName = $this->Name == '' ? '' : Formatter::MakeUrlSafe($this->Name);
+		$this->UrlName = '';
+		if($this->Name != ''){
+			$this->UrlName = Formatter::MakeUrlSafe($this->Name);
+		}
 
 		if($imagePath !== null){
 			// Manually set the updated timestamp, because if we only update the image and nothing else, the row's updated timestamp won't change automatically.
@@ -958,17 +965,20 @@ final class Artwork{
 			$this->Tags = $tags;
 
 			$newDeathYear = $this->Artist->DeathYear;
-			$originalArtistId = $this->ArtistId;
+			$hasSubmittedDeathYear = $newDeathYear !== null;
+			$originalContributorId = $this->ContributorId;
 			$this->Artist = Artist::GetOrCreate($this->Artist);
 
 			// Selecting a different existing artist with a blank year preserves that artist's known year.
-			if($this->Artist->ArtistId !== $originalArtistId && $newDeathYear === null){
+			if($this->Artist->ContributorId !== $originalContributorId && $newDeathYear === null){
 				$newDeathYear = $this->Artist->DeathYear;
 			}
 
-			// Save the artist death year in case we changed it.
-			if($newDeathYear != $this->Artist->DeathYear){
-				Db::Query('update Artists set DeathYear = ? where ArtistId = ?', [$newDeathYear , $this->Artist->ArtistId]);
+			// A supplied year counts as research even when it matches the stored year.
+			if($newDeathYear !== $this->Artist->DeathYear || ($hasSubmittedDeathYear && !$this->Artist->IsDeathYearResearched)){
+				$this->Artist->DeathYear = $newDeathYear;
+				$this->Artist->IsDeathYearResearched = $this->Artist->IsDeathYearResearched || $hasSubmittedDeathYear;
+				$this->Artist->Save();
 			}
 
 			$this->UpdatedAt = NOW;
@@ -977,7 +987,7 @@ final class Artwork{
 			Db::Query('
 				update Artworks
 				set
-				ArtistId = ?,
+				ContributorId = ?,
 				Name = ?,
 				UrlName = ?,
 				CompletedYear = ?,
@@ -999,20 +1009,14 @@ final class Artwork{
 				Notes = ?
 				where
 				ArtworkId = ?
-			', [$this->Artist->ArtistId, $this->Name, $this->UrlName, $this->CompletedYear, $this->CompletedYearIsCirca,
+			', [$this->Artist->ContributorId, $this->Name, $this->UrlName, $this->CompletedYear, $this->CompletedYearIsCirca,
 					$this->UpdatedAt, $this->Status, $this->SubmitterUserId, $this->ReviewerUserId, $this->IsAutoReviewed, $this->MuseumUrl, $this->PublicationYear, $this->PublicationYearPageUrl,
 					$this->CopyrightPageUrl, $this->ArtworkPageUrl, $this->IsPublishedInUs, $this->EbookId, $this->MimeType, $this->Exception, $this->Notes,
 					$this->ArtworkId]
 			);
 
-			// Delete artists who are no longer to attached to an artwork.
-			// Don't delete from the ArtistAlternateNames table to prevent accidentally deleting those manually-added entries.
-			Db::Query('
-				delete
-				from Artists
-				where ArtistId not in
-					(select distinct ArtistId from Artworks)
-			');
+			// Delete contributors who are no longer attached to an ebook or artwork.
+			Contributor::DeleteUnused();
 
 			// Update tags for this artwork.
 			Db::Query('
@@ -1032,6 +1036,8 @@ final class Artwork{
 			}
 
 		});
+
+		$this->ContributorId = $this->Artist->ContributorId;
 
 		// The search index cannot be rolled back if an enclosing transaction fails.
 		Db::SetTransactionRetriesEnabled(false);
@@ -1126,8 +1132,8 @@ final class Artwork{
 		$result = Db::Query('
 				select Artworks.*
 				from Artworks
-				inner join Artists using (ArtistId)
-				where Artists.UrlName = ? and Artworks.UrlName = ?
+				inner join Contributors using (ContributorId)
+				where Contributors.UrlName = ? and Artworks.UrlName = ?
 			', [$artistUrlName, $artworkUrlName], Artwork::class);
 
 		return $result[0] ?? throw new Exceptions\ArtworkNotFoundException();
@@ -1136,11 +1142,11 @@ final class Artwork{
 	/**
 	 * @return array<Artwork>
 	 *
-	 * @throws Exceptions\ArtistNotFoundException
+	 * @throws Exceptions\ContributorNotFoundException
 	 */
 	public static function GetAllByArtist(?string $artistUrlName, ?Enums\ArtworkFilterType $artworkFilterType, ?int $submitterUserId): array{
 		if($artistUrlName === null){
-			throw new Exceptions\ArtistNotFoundException();
+			throw new Exceptions\ContributorNotFoundException();
 		}
 
 		if($artworkFilterType === null){
@@ -1170,7 +1176,7 @@ final class Artwork{
 		$artworks = Db::Query('
 			select art.*
 			from Artworks art
-			  inner join Artists a using (ArtistId)
+			  inner join Contributors a using (ContributorId)
 			where ' . $statusCondition . '
 			and a.UrlName = ?
 			order by art.CreatedAt desc', $params, Artwork::class);
@@ -1302,7 +1308,7 @@ final class Artwork{
 			$artworks = Db::Query('
 				select sql_calc_found_rows art.*
 				from Artworks art
-				inner join Artists a using(ArtistId)
+				inner join Contributors a using(ContributorId)
 				where ' . $whereCondition . '
 				order by ' . $orderBy . '
 				limit ?
@@ -1371,7 +1377,7 @@ final class Artwork{
 			$artworks = Db::Query('
 				select art.*
 				from Artworks art
-				inner join Artists a using(ArtistId)
+				inner join Contributors a using(ContributorId)
 				where art.ArtworkId in (' . $ids . ')
 				order by find_in_set(art.ArtworkId, "' . $ids . '")'
 				, [], Artwork::class);
@@ -1383,7 +1389,7 @@ final class Artwork{
 	/**
 	 * Create or update this `Artwork` in the search database.
 	 *
-	 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+	 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 	 */
 	public function UpdateSearchRepresentation(): void{
 		$tags = '';
@@ -1448,7 +1454,7 @@ final class Artwork{
 
 	/**
 	 * @throws Exceptions\UrlInvalidException
-	 * @throws Exceptions\ArtistNotFoundException If the `Artist` can't be found.
+	 * @throws Exceptions\ContributorNotFoundException If the `Artist` can't be found.
 	 */
 	public function FillFromRequestBody(): void{
 		$this->Artist->FillFromRequestBody();

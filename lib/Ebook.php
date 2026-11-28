@@ -209,7 +209,7 @@ final class Ebook{
 
 		if(isset($this->EbookId)){
 			$contributors = Db::Query('
-						select *
+						select Contributors.*, MarcRole, SortOrder, IsDisplayed
 						from EbookContributors
 						inner join Contributors using (ContributorId)
 						where EbookId = ?
@@ -999,7 +999,7 @@ final class Ebook{
 			$id = '';
 
 			if($author->attributes() !== null){
-				$id = $author->attributes()->id;
+				$id = (string)$author->attributes()->id;
 			}
 
 			$fileAs = null;
@@ -1015,7 +1015,7 @@ final class Ebook{
 			$contributor->Name = (string)$author;
 			$contributor->UrlName = Ebook::MatchContributorUrlNameToIdentifier(Formatter::MakeUrlSafe($contributor->Name), $ebook->Identifier);
 			$contributor->SortName = $fileAs;
-			$contributor->FullName = Ebook::NullIfEmpty($xml->xpath('/package/metadata/meta[@property="schema:alternateName" and @refines="#' . $id . '"][1]'));
+			$contributor->AlternateNames = Ebook::GetContributorAlternateNames($xml, $id);
 			$contributor->MetadataXmlFragment = Ebook::GetContributorMetadataXmlFragment($author);
 			$contributor->WikipediaUrl = Ebook::NullIfEmpty($xml->xpath('/package/metadata/link[@rel="schema:sameAs" and @refines="#' . $id . '" and starts-with(@href, "https://en.wikipedia.org/")]/@href'));
 			$contributor->MarcRole = Enums\MarcRole::Author;
@@ -1037,7 +1037,7 @@ final class Ebook{
 		foreach($xml->xpath('/package/metadata/dc:contributor') ?: [] as $contributor){
 			$id = '';
 			if($contributor->attributes() !== null){
-				$id = $contributor->attributes()->id;
+				$id = (string)$contributor->attributes()->id;
 			}
 
 			foreach($xml->xpath('/package/metadata/meta[@property="role" and @refines="#' . $id . '"]') ?: [] as $role){
@@ -1057,7 +1057,7 @@ final class Ebook{
 				$c->Name = (string)$contributor;
 				$c->UrlName = Ebook::MatchContributorUrlNameToIdentifier(Formatter::MakeUrlSafe($c->Name), $ebook->Identifier);
 				$c->SortName = Ebook::NullIfEmpty($xml->xpath('/package/metadata/meta[@property="file-as" and @refines="#' . $id . '"]'));
-				$c->FullName = Ebook::NullIfEmpty($xml->xpath('/package/metadata/meta[@property="schema:alternateName" and @refines="#' . $id . '"][1]'));
+				$c->AlternateNames = Ebook::GetContributorAlternateNames($xml, $id);
 				$c->MetadataXmlFragment = Ebook::GetContributorMetadataXmlFragment($contributor);
 				$c->WikipediaUrl = Ebook::NullIfEmpty($xml->xpath('/package/metadata/link[@rel="schema:sameAs" and @refines="#' . $id . '" and starts-with(@href, "https://en.wikipedia.org/")]/@href'));
 				$c->MarcRole = $marcRole;
@@ -1197,6 +1197,22 @@ final class Ebook{
 		$ebook->GitHubUrl = Ebook::NullIfEmpty($xml->xpath('/package/metadata/link[@rel="schema:codeRepository" and starts-with(@href, "https://github.com/")]/@href'));
 
 		return $ebook;
+	}
+
+	/**
+	 * Extract the contributor's alternate names from the OPF metadata.
+	 * @return array<string>
+	 */
+	private static function GetContributorAlternateNames(SimpleXMLElement $xml, string $id): array{
+		$names = [];
+		foreach($xml->xpath('/package/metadata/meta[@property="schema:alternateName" and @refines="#' . $id . '"]') ?: [] as $element){
+			$name = trim((string)$element);
+			if($name !== ''){
+				$names[] = $name;
+			}
+		}
+
+		return $names;
 	}
 
 	/**
@@ -2324,10 +2340,10 @@ final class Ebook{
 	 */
 	private function AddContributors(): void{
 		foreach($this->AllContributors as $sortOrder => $contributor){
-			$contributor->EbookId = $this->EbookId;
 			$contributor->SortOrder = $sortOrder;
 			$getExistingContributorDate = $this->IsPlaceholder();
 			$contributor->Create($getExistingContributorDate);
+			$contributor->LinkToEbook($this->EbookId);
 		}
 	}
 
@@ -2387,11 +2403,11 @@ final class Ebook{
 		$searchAuthorSortNames = '';
 
 		foreach($this->Authors as $author){
-			// Include author display and full names so users can search by either form of the author's name.
+			// Include the author's display name and the alternate name from ebook metadata.
 			$searchAuthors .= $author->Name . ' ';
 
-			if($author->FullName !== null){
-				$searchAuthors .= $author->FullName . ' ';
+			if($author->EbookAlternateName !== null){
+				$searchAuthors .= $author->EbookAlternateName . ' ';
 			}
 
 			$searchAuthorSortNames .= $author->SortName ?? $author->Name . ' ';

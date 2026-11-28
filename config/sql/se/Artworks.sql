@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS `Artworks` (
   `ArtworkId` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `ArtistId` int(10) unsigned NOT NULL,
+  `ContributorId` int(10) unsigned NOT NULL,
   `Name` varchar(255) NOT NULL,
   `UrlName` varchar(255) NOT NULL,
   `CompletedYear` smallint(5) unsigned DEFAULT NULL,
@@ -25,5 +25,5 @@ CREATE TABLE IF NOT EXISTS `Artworks` (
   UNIQUE KEY `EbookId` (`EbookId`),
   KEY `Status` (`Status`),
   KEY `UrlName` (`UrlName`),
-  KEY `ArtistId` (`ArtistId`)
+  KEY `ContributorId` (`ContributorId`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

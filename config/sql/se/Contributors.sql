@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS `Contributors` (
   `UrlName` varchar(255) NOT NULL,
   `SortName` varchar(255) DEFAULT NULL,
   `WikipediaUrl` varchar(255) DEFAULT NULL,
-  `FullName` varchar(255) DEFAULT NULL,
   `MetadataXmlFragment` text DEFAULT NULL,
   `NacoafUrl` varchar(255) DEFAULT NULL,
   `IsPdContributor` tinyint(1) NOT NULL DEFAULT 0,

@@ -13,8 +13,8 @@ use function Safe\filesize;
 		<author>
 			<name><?= Formatter::EscapeXml($author->Name) ?></name>
 			<uri><?= SITE_URL . Formatter::EscapeXml($entry->AuthorsUrl) ?></uri>
-			<? if($author->FullName !== null){ ?>
-				<schema:alternateName><?= Formatter::EscapeXml($author->FullName) ?></schema:alternateName>
+			<? if($author->EbookAlternateName !== null){ ?>
+				<schema:alternateName><?= Formatter::EscapeXml($author->EbookAlternateName) ?></schema:alternateName>
 			<? } ?>
 			<? if($author->WikipediaUrl !== null){ ?>
 				<schema:sameAs><?= Formatter::EscapeXml($author->WikipediaUrl) ?></schema:sameAs>

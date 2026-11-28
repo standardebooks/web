@@ -27,7 +27,7 @@ try{
 		session_unset();
 	}
 }
-catch(Exceptions\ArtistNotFoundException){
+catch(Exceptions\ContributorNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
 catch(Exceptions\LoginRequiredException){
@@ -54,9 +54,9 @@ catch(Exceptions\PermissionsInvalidException){
 				<span>Reassign artwork by <?= Formatter::EscapeHtml($artist->Name) ?> to this artist.</span>
 				<datalist id="artist-names-except-this-artist">
 					<? foreach(Artist::GetAll() as $a){ ?>
-						<? if($a->ArtistId != $artist->ArtistId){ ?>
+						<? if($a->ContributorId != $artist->ContributorId){ ?>
 							<option value="<?= Formatter::EscapeHtml($a->Name) ?>"><?= Formatter::EscapeHtml($a->Name) ?>, d. <? if($a->DeathYear !== null){ ?><?= $a->DeathYear ?><? }else{ ?>unknown<? } ?></option>
-							<? foreach(($a->AlternateNames ?? []) as $alternateName){ ?>
+							<? foreach($a->AlternateNames as $alternateName){ ?>
 								<option value="<?= Formatter::EscapeHtml($alternateName) ?>"><?= Formatter::EscapeHtml($alternateName) ?>, d. <? if($a->DeathYear !== null){ ?><?= Formatter::EscapeHtml((string)$a->DeathYear) ?><? }else{ ?>unknown<? } ?></option>
 							<? } ?>
 						<? } ?>

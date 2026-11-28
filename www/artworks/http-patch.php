@@ -115,18 +115,19 @@ try{
 		// Resolve the same canonical artist used by the save, including alternate names, without creating one.
 		$artist = Db::Query('
 			select a.*
-			from Artists a
-			left outer join ArtistAlternateNames aan using (ArtistId)
+			from Contributors a
+			left outer join ContributorAlternateNames aan using (ContributorId)
 			where a.UrlName = ? or aan.UrlName = ?
+			order by exists (select 1 from Artworks where ContributorId = a.ContributorId) desc, a.ContributorId
 			limit 1
 			for update
 		', [$artwork->Artist->UrlName, $artwork->Artist->UrlName], Artist::class)[0] ?? null;
 
 		// A blank year for a different existing artist preserves that artist's known year.
-		$preserveDeathYear = $artist !== null && $artist->ArtistId !== $artwork->ArtistId && $artwork->Artist->DeathYear === null;
+		$preserveDeathYear = $artist !== null && $artist->ContributorId !== $artwork->ContributorId && $artwork->Artist->DeathYear === null;
 		if($artist !== null && !$preserveDeathYear && $artwork->Artist->DeathYear != $artist->DeathYear){
 			// Shared artist changes require permission to edit every other affected artwork.
-			$otherArtworks = Db::Query('select * from Artworks where ArtistId = ? and ArtworkId != ? for update', [$artist->ArtistId, $artwork->ArtworkId], Artwork::class);
+			$otherArtworks = Db::Query('select * from Artworks where ContributorId = ? and ArtworkId != ? for update', [$artist->ContributorId, $artwork->ArtworkId], Artwork::class);
 			foreach($otherArtworks as $otherArtwork){
 				if(!$otherArtwork->CanBeEditedBy(Session::$User)){
 					throw new Exceptions\PermissionsInvalidException();
@@ -158,7 +159,7 @@ catch(Exceptions\LoginRequiredException){
 catch(Exceptions\PermissionsInvalidException){
 	Template::ExitWithCode(Enums\HttpCode::Forbidden);
 }
-catch(Exceptions\ArtworkInvalidException | Exceptions\ArtworkTagInvalidException | Exceptions\ArtistInvalidException | Exceptions\ImageUploadInvalidException | Exceptions\FileUploadInvalidException | Exceptions\FileUploadTooLargeException | Exceptions\UrlInvalidException $ex){
+catch(Exceptions\ArtworkInvalidException | Exceptions\ArtworkTagInvalidException | Exceptions\ContributorInvalidException | Exceptions\ContributorExistsException | Exceptions\ImageUploadInvalidException | Exceptions\FileUploadInvalidException | Exceptions\FileUploadTooLargeException | Exceptions\UrlInvalidException $ex){
 	if($stagedImagePath !== null && ($ex instanceof Exceptions\ImageUploadInvalidException || ($ex instanceof Exceptions\ArtworkInvalidException && $ex->Has(Exceptions\ImageUploadInvalidException::class)))){
 		UploadTempDirectory::RemoveUpload($stagedImagePath);
 

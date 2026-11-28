@@ -10,7 +10,7 @@ try{
 	session_start();
 
 	/** @var Artist $artist The `Artist` for this request, passed in from the router. */
-	$artist = $resource ?? throw new Exceptions\ArtistNotFoundException();
+	$artist = $resource ?? throw new Exceptions\ContributorNotFoundException();
 
 	$isReviewerView = Session::$User?->Benefits->CanReviewArtwork ?? false;
 	$isAdminView = Session::$User?->Benefits->IsArtworkAdmin ?? false;
@@ -34,14 +34,14 @@ try{
 	$artworks = Artwork::GetAllByArtist(Http::$Request->QueryString->Get('artist-url-name'), $artworkFilterType, $submitterUserId);
 
 	if(sizeof($artworks) == 0){
-		throw new Exceptions\ArtistNotFoundException();
+		throw new Exceptions\ContributorNotFoundException();
 	}
 
 	if($isArtistDeleted){
 		session_unset();
 	}
 }
-catch(Exceptions\ArtistNotFoundException){
+catch(Exceptions\ContributorNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
 ?><?= Template::Header(title: 'Artwork by ' . $artist->Name, css: ['/css/artwork.css']) ?>
@@ -72,7 +72,7 @@ catch(Exceptions\ArtistNotFoundException){
 				</ul>
 				<dl>
 					<dt>Artist ID:</dt>
-					<dd class="id"><?= $artist->ArtistId ?></dd>
+					<dd class="id"><?= $artist->ContributorId ?></dd>
 				</dl>
 			</section>
 		<? } ?>
