@@ -78,7 +78,6 @@ const ARTWORK_IMAGE_MINIMUM_HEIGHT = 300;
 const BLOG_POST_MAX_STRING_LENGTH = 250;
 
 const DONATION_DEFAULT_AMOUNT = 25;
-const DONATION_MINIMUM_AMOUNT = 5;
 
 const PATRONS_CIRCLE_MONTHLY_COST = 15;
 const PATRONS_CIRCLE_YEARLY_COST = 150;
@@ -132,12 +131,8 @@ const EDITOR_IN_CHIEF_NAME = 'Alex Cabal';
 
 const AVERAGE_READING_WORDS_PER_MINUTE = 275;
 
-const FA_FEE_PERCENT = 0.87;
-
 /** If we get GitHub push requests featuring these repos, silently ignore instead of returning an error. */
 const GITHUB_IGNORED_REPOS =		['tools', 'manual', 'web', 'sublime-text-se-plugin'];
 
-/** Must be writable by `www-data` Unix user. */
-const ARTWORK_UPLOADS_LOG_FILE_PATH =	'/var/log/local/artwork-uploads.log';
 /** Must be writable by `www-data` Unix user. */
 const EMAIL_LOG_FILE_PATH =		'/var/log/local/' . SITE_DOMAIN . '-email.log';
