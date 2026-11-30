@@ -1042,8 +1042,7 @@ final class Ebook{
 
 			foreach($xml->xpath('/package/metadata/meta[@property="role" and @refines="#' . $id . '"]') ?: [] as $role){
 				$marcRole = \Enums\MarcRole::tryFrom((string)$role);
-				// Exclude production roles from the stored contributors.
-				if($marcRole === null || in_array($marcRole, [Enums\MarcRole::MarkupEditor, Enums\MarcRole::MusicCopyist, Enums\MarcRole::Proofreader, Enums\MarcRole::Transcriber, Enums\MarcRole::BookProducer, Enums\MarcRole::BlurbWriter, Enums\MarcRole::CoverDesigner, Enums\MarcRole::Typographer, Enums\MarcRole::WriterOfAddedText, Enums\MarcRole::Sponsor, Enums\MarcRole::TypeDesigner])){
+				if($marcRole === null){
 					continue;
 				}
 
@@ -1127,9 +1126,23 @@ final class Ebook{
 				$proofreaderNames[] = (string)$credit;
 			}
 		}
-		
+
+		// Mark new contributors in these roles as public-domain contributors.
+		$pdContributorRoles = [
+			Enums\MarcRole::MarkupEditor,
+			Enums\MarcRole::MusicCopyist,
+			Enums\MarcRole::Proofreader,
+			Enums\MarcRole::Transcriber,
+			Enums\MarcRole::BookProducer,
+			Enums\MarcRole::BlurbWriter,
+			Enums\MarcRole::CoverDesigner,
+			Enums\MarcRole::Typographer,
+			Enums\MarcRole::WriterOfAddedText,
+			Enums\MarcRole::Sponsor,
+			Enums\MarcRole::TypeDesigner,
+		];
 		foreach($allContributors as $contributor){
-			$contributor->IsPdContributor = in_array($contributor->Name, $proofreaderNames, true);
+			$contributor->IsPdContributor = in_array($contributor->MarcRole, $pdContributorRoles, true) || in_array($contributor->Name, $proofreaderNames, true);
 		}
 
 		$ebook->AllContributors = $allContributors;
