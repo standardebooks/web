@@ -18,9 +18,10 @@ $patronsCircle = Db::Query('
 				Name is not null
 			');
 
-// Transliterate names before removing punctuation, generational ordinals (`Bob Smith III`), and `Fund` for sorting.
+// Transliterate names and remove punctuation and digits before stripping suffixes for sorting.
 foreach($patronsCircle as $patron){
-	$sortName = trim(preg_replace('/[^0-9a-z\s]|\s[iv]+$|\bfamily|\bfund$/u', '', Formatter::RemoveDiacritics((string)$patron->Name)));
+	$sortName = trim(preg_replace('/[^a-z\s]/u', '', Formatter::RemoveDiacritics((string)$patron->Name)));
+	$sortName = rtrim(preg_replace('/\s[iv]+$|\bfamily|\bfund$/u', '', $sortName));
 	$patron->SortName = preg_replace('/^.*\s/u', '', $sortName);
 }
 
