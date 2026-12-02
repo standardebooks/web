@@ -139,6 +139,24 @@ try{
 					/** @var WebDriverElement $form */
 					$form = $driver->wait(20, 250)->until(WebDriverExpectedCondition::visibilityOfElementLocated(WebDriverBy::xpath('//form')));
 					$form->submit();
+
+					// Wait for the donation lookup to load after login.
+					$driver->wait(20, 250)->until(WebDriverExpectedCondition::urlContains('https://fundraising.fracturedatlas.org/admin/donations'));
+				}
+
+				// Release the claimed donation for the next run if Fractured Atlas returned a server error.
+				$responseStatus = $driver->executeScript('return performance.getEntriesByType("navigation")[0]?.responseStatus;');
+				if($responseStatus === 500){
+					Db::Query('
+							update PendingPayments
+							set ProcessedAt = null
+							where Processor = ?
+							  and TransactionId = ?
+						', [Enums\PaymentProcessorType::FracturedAtlas, $pendingPayment->TransactionId]);
+
+					$log->Queue('Fractured Atlas returned HTTP 500 for donation ' . $pendingPayment->TransactionId . '. The donation remains pending for retry.');
+					$log->WriteQueue();
+					continue 2;
 				}
 
 				// Wait until the page finishes loading.

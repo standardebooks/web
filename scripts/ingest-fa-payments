@@ -24,11 +24,15 @@ use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\get_cfg_var;
 use function Safe\getopt;
+use function Safe\preg_match;
 use function Safe\preg_replace;
 use function Safe\putenv;
 use function Safe\set_time_limit;
 use function Safe\unlink;
 
+/**
+ * Print the command-line usage.
+ */
 function Usage(): void{
 	Cli::PrintHelp(
 		usage: '[command]ingest-fa-payments[/]',
@@ -73,7 +77,6 @@ $faPassword = get_cfg_var('se.secrets.fractured_atlas.password');
 $lastSeenTransactionId = null;
 $firstTransactionId = null;
 $transactionFilePath = '/tmp/last-fa-donation';
-$transactionIds = [];
 $today = NOW->format('n/j/Y');
 $faItemsPerPage = 20; // How many items are on a full page of FA results?
 $errorLockFilename = sys_get_temp_dir() . '/ingest-fa-payments';
@@ -81,6 +84,9 @@ $errorLockFilename = sys_get_temp_dir() . '/ingest-fa-payments';
 // General plan: Read `/tmp/last-fa-donation` to see what the last transaction ID was that we processed.
 // If `/tmp/last-fa-donation` doesn't exist, get all transactions from today and create the file.
 
+/**
+ * Queue a transaction unless it already exists as a payment or a pending payment.
+ */
 function InsertTransaction(string $transactionId): bool{
 	$exists = Db::QueryBool('select exists(
 					select *
@@ -166,8 +172,7 @@ try{
 			$form->submit();
 		}
 
-		// Wait until the page finishes loading.
-		// We have to expand the row before we can select its contents, so click the 'expand' button once it's visible.
+		// Wait for the donation list to load.
 		try{
 			$driver->wait(20, 250)->until(WebDriverExpectedCondition::visibilityOfElementLocated(WebDriverBy::xpath('//button[contains(@class, "button-toggle")]')));
 		}
@@ -176,61 +181,36 @@ try{
 			throw $ex;
 		}
 
-		// If the last seen transaction ID is null, get everything from today.
-		if($lastSeenTransactionId === null){
-			$elements = $driver->findElements(WebDriverBy::xpath('//td[preceding-sibling::th[normalize-space(.) = "ID"]][parent::tr[preceding-sibling::tr[./td[normalize-space(.) = "' . $today . '"]]]]'));
+		// Fractured Atlas loads the detail cells on expansion, but the collapsed rows already have the transaction UUID in their HTML IDs.
+		$rowXPath = '//tr[.//button[contains(@class, "button-toggle")]]';
 
-			if(sizeof($elements) < $faItemsPerPage){
-				$getMoreTransactions = false;
+		// Without a saved transaction ID, only check today's donations.
+			if($lastSeenTransactionId === null){
+			$rowXPath .= '[td[normalize-space(.) = "' . $today . '"]]';
 			}
 
-			for($i = 0; $i < sizeof($elements); $i++){
-				$td = $elements[$i];
+		$rows = $driver->findElements(WebDriverBy::xpath($rowXPath));
 
-				/** @var string $transactionId */
-				$transactionId = $td->getDomProperty('textContent');
-				$transactionId = trim($transactionId);
-
-				if($transactionId === ''){
-					continue;
-				}
-
-				if($i == 0 && $page == 1){
-					$firstTransactionId = $transactionId;
-				}
-
-				if(InsertTransaction($transactionId)){
-					$log->Queue('Inserting transaction ' . $transactionId);
-				}
-			}
+		if($lastSeenTransactionId === null && sizeof($rows) < $faItemsPerPage){
+			$getMoreTransactions = false;
 		}
-		else{
-			// Last seen transaction ID is not null, get everything from that ID.
-			// Get a list of transaction IDs on the page.
-			$elements = $driver->findElements(WebDriverBy::xpath('//td[preceding-sibling::th[normalize-space(.) = "ID"]]'));
-			for($i = 0; $i < sizeof($elements); $i++){
-				$td = $elements[$i];
 
-				/** @var string $transactionId */
-				$transactionId = $td->getDomProperty('textContent');
-				$transactionId = trim($transactionId);
+		foreach($rows as $row){
+			if(!preg_match('/_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\z/i', (string)$row->getAttribute('id'), $matches)){
+				throw new Exception('Error: Missing transaction UUID in a Fractured Atlas donation row on page ' . $page . '.');
+			}
 
-				if($transactionId === ''){
-					continue;
-				}
+			$transactionId = $matches[1];
 
-				if($i == 0 && $page == 1){
-					$firstTransactionId = $transactionId;
-				}
+			$firstTransactionId ??= $transactionId;
 
-				if($transactionId == $lastSeenTransactionId){
-					$getMoreTransactions = false;
-					break;
-				}
+			if($transactionId === $lastSeenTransactionId){
+				$getMoreTransactions = false;
+				break;
+			}
 
-				if(InsertTransaction($transactionId)){
-					$log->Queue('Inserting transaction ' . $transactionId);
-				}
+			if(InsertTransaction($transactionId)){
+				$log->Queue('Inserting transaction ' . $transactionId);
 			}
 		}
 
