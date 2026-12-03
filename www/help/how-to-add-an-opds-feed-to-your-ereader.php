@@ -6,7 +6,7 @@ if(Session::$User?->Benefits->CanAccessFeeds){
 	$login = '<kbd>' . Formatter::EscapeHtml(Session::$User->Email) . '</kbd>';
 }
 ?>
-<?= Template::Header(title: 'How to Add an OPDS Feed to Your Ereader', highlight: 'donate', description: 'Step-by-step instructions for adding an OPDS feed to your ereader.', css: ['/css/opds.css']) ?>
+<?= Template::Header(title: 'How to Add an OPDS Feed to Your Ereader', highlight: 'donate', description: 'Step-by-step instructions for adding an OPDS feed to your ereader.', canonicalUrl: '/help/how-to-add-an-opds-feed-to-your-ereader', css: ['/css/opds.css']) ?>
 <main>
 	<article>
 		<h1>How to Add an OPDS Feed to Your Ereader</h1>

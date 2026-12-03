@@ -11,6 +11,7 @@ try{
 
 	/** @var Artwork $artwork The `Artwork` for this request, passed in from the router. */
 	$artwork = $resource ?? throw new Exceptions\ArtworkNotFoundException();
+	$canonicalUrl = $artwork->Url;
 
 	$isReviewerView = (Session::$User->Benefits->CanReviewArtwork ?? false) || $artwork->CanBeEditedBy(Session::$User);
 	$isAdminView = Session::$User->Benefits->IsArtworkAdmin ?? false;
@@ -53,7 +54,7 @@ catch(Exceptions\PermissionsInvalidException){
 	Template::ExitWithCode(Enums\HttpCode::Forbidden);
 }
 
-?><?= Template::Header(title: $artwork->Name, css: ['/css/artwork.css']) ?>
+?><?= Template::Header(title: $artwork->Name, css: ['/css/artwork.css'], canonicalUrl: $canonicalUrl) ?>
 <main class="artworks">
 	<section class="narrow">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">

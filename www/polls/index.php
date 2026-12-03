@@ -33,7 +33,12 @@ try{
 catch(Exceptions\PageOutOfBoundsException $ex){
 	Template::RedirectToResultsPage($ex->RealPageNumber);
 }
-?><?= Template::Header(title: 'Polls', description: 'The various polls active at Standard Ebooks.', css: ['/css/polls.css']) ?>
+
+$canonicalUrl = '/polls';
+if($result->Page > 1){
+	$canonicalUrl .= '?page=' . $result->Page;
+}
+?><?= Template::Header(title: 'Polls', description: 'The various polls active at Standard Ebooks.', css: ['/css/polls.css'], canonicalUrl: $canonicalUrl) ?>
 <main>
 	<section class="narrow has-hero">
 		<? if($canEditPolls){ ?>

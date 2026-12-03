@@ -7,7 +7,7 @@ $newsletterSubscriberCount = floor(Db::QueryInt('
 					') / 100) * 100;
 $donationCounter = DonationCounter::GetByIsActive();
 $donateUrl = $donationCounter === null ? '/donations/new' : 'https://fundraising.fracturedatlas.org/standard-ebooks/general_support';
-?><?= Template::Header(title: 'Donate', highlight: 'donate', description: 'Donate to Standard Ebooks.') ?>
+?><?= Template::Header(title: 'Donate', highlight: 'donate', description: 'Donate to Standard Ebooks.', canonicalUrl: '/donate') ?>
 <main>
 	<section class="donate narrow has-hero">
 		<hgroup>

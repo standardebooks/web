@@ -10,7 +10,7 @@ foreach($collections as $collection){
 	}
 }
 
-?><?= Template::Header(title: 'Ebook Collections', description: 'Browse collections of Standard Ebooks.') ?>
+?><?= Template::Header(title: 'Ebook Collections', description: 'Browse collections of Standard Ebooks.', canonicalUrl: '/collections') ?>
 <main>
 	<section class="has-hero columns-layout">
 		<h1>Ebook Collections</h1>

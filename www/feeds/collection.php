@@ -35,7 +35,7 @@ catch(Safe\Exceptions\ApcuException){
 		Template::ExitWithCode(Enums\HttpCode::NotFound);
 	}
 }
-?><?= Template::Header(title: $feedFormat->GetDisplayName() . ' Ebook Feeds by ' . $ucTitle, description: 'A list of available ' . $feedFormat->GetDisplayName() . ' feeds of Standard Ebooks ebooks by ' . $lcTitle . '.') ?>
+?><?= Template::Header(title: $feedFormat->GetDisplayName() . ' Ebook Feeds by ' . $ucTitle, description: 'A list of available ' . $feedFormat->GetDisplayName() . ' feeds of Standard Ebooks ebooks by ' . $lcTitle . '.', canonicalUrl: '/feeds/' . $feedFormat->value . '/' . $collectionType->value) ?>
 <main>
 	<article>
 		<h1><?= $feedFormat->GetDisplayName() ?> Ebook Feeds by <?= $ucTitle ?></h1>

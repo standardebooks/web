@@ -44,7 +44,7 @@ try{
 catch(Exceptions\ContributorNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: 'Artwork by ' . $artist->Name, css: ['/css/artwork.css']) ?>
+?><?= Template::Header(title: 'Artwork by ' . $artist->Name, css: ['/css/artwork.css'], canonicalUrl: $artist->Url) ?>
 <main class="artworks">
 	<section class="narrow">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">

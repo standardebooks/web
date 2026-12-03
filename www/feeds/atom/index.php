@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'RSS/Atom Ebook Feeds', description: 'A list of available Atom 1.0 feeds of Standard Ebooks ebooks.') ?>
+<?= Template::Header(title: 'RSS/Atom Ebook Feeds', description: 'A list of available Atom 1.0 feeds of Standard Ebooks ebooks.', canonicalUrl: '/feeds/atom') ?>
 <main>
 	<section class="narrow">
 		<h1>RSS/Atom Ebook Feeds</h1>

@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'Producing an Ebook, Step by Step', isManual: true, highlight: 'contribute', description: 'A detailed step-by-step description of the complete process of producing an ebook for Standard Ebooks, start to finish.') ?>
+<?= Template::Header(title: 'Producing an Ebook, Step by Step', isManual: true, highlight: 'contribute', description: 'A detailed step-by-step description of the complete process of producing an ebook for Standard Ebooks, start to finish.', canonicalUrl: '/contribute/producing-an-ebook-step-by-step') ?>
 <main class="manual">
 	<article class="step-by-step-guide">
 		<h1>Producing an Ebook, Step by Step</h1>

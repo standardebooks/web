@@ -37,7 +37,7 @@ if($joinPatronsCircle){
 
 $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists(select * from Subscriptions where UserId = ? and EndedAt is null)', [Session::$User->UserId]);
 ?>
-<?= Template::Header(title: 'Make a donation', highlight: 'donate', description: 'Donate to Standard Ebooks.', css: ['/css/donations.css']) ?>
+<?= Template::Header(title: 'Make a donation', highlight: 'donate', description: 'Donate to Standard Ebooks.', css: ['/css/donations.css'], canonicalUrl: '/donations/new') ?>
 <main>
 	<section class="narrow has-hero donate">
 		<hgroup>

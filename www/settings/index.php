@@ -1,6 +1,6 @@
 <?
 $colorScheme = Enums\ColorSchemeType::tryFrom(Http::$Request->Cookies->Get('color-scheme') ?? '') ?? Enums\ColorSchemeType::Auto->value;
-?><?= Template::Header(title: 'Website Settings', description: 'Adjust your settings for viewing the Standard Ebooks website.') ?>
+?><?= Template::Header(title: 'Website Settings', description: 'Adjust your settings for viewing the Standard Ebooks website.', canonicalUrl: '/settings') ?>
 <main>
 	<h1>Website Settings</h1>
 	<form action="/settings" method="<?= Enums\HttpMethod::Post->value ?>">

@@ -54,7 +54,7 @@ if($checkoutSessionId !== null){
 	}
 }
 ?>
-<?= Template::Header(title: $isWaitingForUser ? 'Please wait...' : 'Thank You', description: 'Thank you for supporting Standard Ebooks!', css: ['/css/donations.css']) ?>
+<?= Template::Header(title: $isWaitingForUser ? 'Please wait...' : 'Thank You', description: 'Thank you for supporting Standard Ebooks!', css: ['/css/donations.css'], canonicalUrl: '/donations/thanks') ?>
 <main>
 	<section class="narrow has-hero">
 		<? if($isWaitingForUser){ ?>

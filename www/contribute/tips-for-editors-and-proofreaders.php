@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'Tips for Editors and Proofreaders', isManual: true, highlight: 'contribute', description: 'A list of tips and tricks for people who’d like to proofread a Standard Ebooks ebook.') ?>
+<?= Template::Header(title: 'Tips for Editors and Proofreaders', isManual: true, highlight: 'contribute', description: 'A list of tips and tricks for people who’d like to proofread a Standard Ebooks ebook.', canonicalUrl: '/contribute/tips-for-editors-and-proofreaders') ?>
 <main>
 	<article>
 		<h1>Tips for Editors and Proofreaders</h1>

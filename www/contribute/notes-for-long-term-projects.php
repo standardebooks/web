@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'Notes for Long-Term Projects', highlight: 'contribute', description: 'Notes on projects which may be several years out.') ?>
+<?= Template::Header(title: 'Notes for Long-Term Projects', highlight: 'contribute', description: 'Notes on projects which may be several years out.', canonicalUrl: '/contribute/notes-for-long-term-projects') ?>
 <main>
 	<article>
 		<h1>Notes for Long-Term Projects</h1>

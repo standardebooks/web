@@ -24,7 +24,7 @@ if($exception){
 	session_unset();
 }
 
-?><?= Template::Header(title: 'Subscribe to the Standard Ebooks newsletter', highlight: 'newsletter', description: 'Subscribe to the Standard Ebooks newsletter to receive occasional updates about the project.') ?>
+?><?= Template::Header(title: 'Subscribe to the Standard Ebooks newsletter', highlight: 'newsletter', description: 'Subscribe to the Standard Ebooks newsletter to receive occasional updates about the project.', canonicalUrl: '/newsletter') ?>
 <main>
 	<section class="narrow has-hero">
 		<hgroup>

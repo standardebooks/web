@@ -9,8 +9,13 @@ try{
 catch(Exceptions\PageOutOfBoundsException $ex){
 	Template::RedirectToResultsPage($ex->RealPageNumber);
 }
+
+$canonicalUrl = '/blog';
+if($result->Page > 1){
+	$canonicalUrl .= '?page=' . $result->Page;
+}
 ?>
-<?= Template::Header(title: 'Blog', highlight: 'blog', description: 'The Standard Ebooks blog.', css: ['/css/blog.css']) ?>
+<?= Template::Header(title: 'Blog', highlight: 'blog', description: 'The Standard Ebooks blog.', css: ['/css/blog.css'], canonicalUrl: $canonicalUrl) ?>
 <main>
 	<section class="has-hero">
 		<h1>Blog</h1>

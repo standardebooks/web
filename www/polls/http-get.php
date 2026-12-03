@@ -47,7 +47,7 @@ try{
 catch(Exceptions\PollNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: $poll->Name, description: $poll->Description ?? '') ?>
+?><?= Template::Header(title: $poll->Name, description: $poll->Description ?? '', canonicalUrl: $poll->Url) ?>
 <main>
 	<section class="narrow">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">

@@ -39,7 +39,7 @@ elseif($isCreated){
 		unset($_SESSION['session/create/code-url']);
 	}
 }
-?><?= Template::Header(title: 'Log In', description: 'Log in to Standard Ebooks.') ?>
+?><?= Template::Header(title: 'Log In', description: 'Log in to Standard Ebooks.', canonicalUrl: '/sessions/new') ?>
 <main>
 	<section class="narrow">
 		<h1>Log In</h1>

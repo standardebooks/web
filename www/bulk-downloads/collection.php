@@ -20,7 +20,7 @@ try{
 catch(ValueError){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: 'Downloads by ' . $title, description: 'Download zip files containing all of the Standard Ebooks in a given collection.') ?>
+?><?= Template::Header(title: 'Downloads by ' . $title, description: 'Download zip files containing all of the Standard Ebooks in a given collection.', canonicalUrl: '/bulk-downloads/' . $labelType->value) ?>
 <main>
 	<section class="bulk-downloads">
 		<h1>Down­loads by <?= Formatter::EscapeHtml($title) ?></h1>

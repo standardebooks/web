@@ -43,6 +43,17 @@ try{
 		throw new Exceptions\FileInvalidException();
 	}
 
+	$downloadUrl = $ebook->GetDownloadUrl($format);
+
+	if($downloadUrl === null){
+		throw new Exceptions\FileInvalidException();
+	}
+
+	$downloadPath = WEB_ROOT . $downloadUrl;
+	if(!is_file($downloadPath)){
+		throw new Exceptions\FileInvalidException();
+	}
+
 	$ipAddress = Http::$Request->RemoteAddress;
 	$userAgent = Http::$Request->Headers['user-agent'] ?? null;
 
@@ -69,11 +80,6 @@ try{
 		}
 	}
 
-	$downloadUrl = $ebook->GetDownloadUrl($format);
-	if($downloadUrl === null){
-		throw new Exceptions\FileInvalidException();
-	}
-
 	// A valid continuation token lets the donation page start the download even without cookies.
 	$hasValidDownloadToken = EbookDownloadToken::IsValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
 
@@ -88,12 +94,6 @@ try{
 
 	if(isset(Session::$User) || $hasCookieExemption || $hasEligibleIdentifier || $hasValidDownloadToken){
 		// Download the file directly, without showing the thank you page.
-		$downloadPath = WEB_ROOT . $downloadUrl;
-
-		if(!is_file($downloadPath)){
-			throw new Exceptions\FileInvalidException();
-		}
-
 		$source = Enums\EbookDownloadSource::DownloadPage;
 		if($hasEligibleIdentifier || (!$hasValidDownloadToken && Http::$Request->QueryString->Get('source') === Enums\EbookDownloadSource::Feed->value)){
 			$source = Enums\EbookDownloadSource::Feed;
@@ -124,7 +124,7 @@ try{
 catch(Exceptions\FileInvalidException | Exceptions\EbookNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: 'Your Download Has Started!', downloadUrl: $downloadUrl) ?>
+?><?= Template::Header(title: 'Your Download Has Started!', downloadUrl: $downloadUrl, canonicalUrl: $ebook->Url . '/downloads/' . rawurlencode($filename)) ?>
 <main class="donate">
 	<h1>Your Download Has Started!</h1>
 	<div class="thank-you-container">

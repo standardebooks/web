@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'How to Choose and Create a Cover Image', isManual: true, highlight: 'contribute', description: 'A guide to choosing, clearing, and formatting your cover image.') ?>
+<?= Template::Header(title: 'How to Choose and Create a Cover Image', isManual: true, highlight: 'contribute', description: 'A guide to choosing, clearing, and formatting your cover image.', canonicalUrl: '/contribute/how-tos/how-to-choose-and-create-a-cover-image') ?>
 <main class="manual">
 		<article class="step-by-step-guide">
 			<h1>How to Choose and Create a Cover Image</h1>

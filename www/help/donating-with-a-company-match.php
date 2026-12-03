@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'Donating with a Company Match', highlight: 'donate', description: 'A guide to donating to Standard Ebooks with an employer matching gift.') ?>
+<?= Template::Header(title: 'Donating with a Company Match', highlight: 'donate', description: 'A guide to donating to Standard Ebooks with an employer matching gift.', canonicalUrl: '/help/donating-with-a-company-match') ?>
 <main>
 	<article class="donate">
 		<h1>Donating with a Company Match</h1>

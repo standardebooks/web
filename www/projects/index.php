@@ -21,6 +21,7 @@ if($isCreated || $isOnlyProjectCreated){
 
 $projects = Project::GetAllByStatuses([Enums\ProjectStatusType::InProgress, Enums\ProjectStatusType::AwaitingReview, Enums\ProjectStatusType::Reviewed, Enums\ProjectStatusType::Stalled]);
 ?><?= Template::Header(
+	canonicalUrl: '/projects',
 	title: 'Projects',
 	css: ['/css/project.css'],
 	description: 'Ebook projects currently underway at Standard Ebooks.'

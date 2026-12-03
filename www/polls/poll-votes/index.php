@@ -9,7 +9,7 @@ try{
 catch(Exceptions\PollNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: 'Results for the ' . $poll->Name . ' Poll', description: 'The voting results for the ' . $poll->Name . ' poll.') ?>
+?><?= Template::Header(title: 'Results for the ' . $poll->Name . ' Poll', description: 'The voting results for the ' . $poll->Name . ' poll.', canonicalUrl: $poll->Url . '/votes') ?>
 <main>
 	<section class="narrow">
 		<nav class="breadcrumbs" aria-label="Breadcrumbs">

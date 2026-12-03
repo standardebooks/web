@@ -32,7 +32,7 @@ try{
 catch(Exceptions\CollectionNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: $pageTitle, feedUrl: $feedUrl, feedTitle: $feedTitle, highlight: 'ebooks', description: $pageDescription) ?>
+?><?= Template::Header(title: $pageTitle, feedUrl: $feedUrl, feedTitle: $feedTitle, highlight: 'ebooks', description: $pageDescription, canonicalUrl: $collection->Url) ?>
 <main class="ebooks">
 	<h1 class="is-collection"><?= Formatter::EscapeHtml($pageHeader) ?></h1>
 

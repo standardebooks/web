@@ -11,7 +11,7 @@ try{
 catch(Exceptions\BulkDownloadCollectionNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: 'Download the ' . $bulkDownloadCollection->LabelName . ' Collection', description: 'Download zip files containing all of the Standard Ebooks in the ' . $bulkDownloadCollection->LabelName . ' collection.') ?>
+?><?= Template::Header(title: 'Download the ' . $bulkDownloadCollection->LabelName . ' Collection', description: 'Download zip files containing all of the Standard Ebooks in the ' . $bulkDownloadCollection->LabelName . ' collection.', canonicalUrl: $bulkDownloadCollection->LabelUrl . '/downloads') ?>
 <main>
 	<section class="bulk-downloads">
 		<h1>Download the <?= Formatter::EscapeHtml($bulkDownloadCollection->LabelName) ?> Collection</h1>

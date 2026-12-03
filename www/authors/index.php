@@ -12,7 +12,7 @@ foreach($authors as $author){
 	}
 }
 
-?><?= Template::Header(title: 'Authors', description: 'Browse all Standard Ebooks authors.') ?>
+?><?= Template::Header(title: 'Authors', description: 'Browse all Standard Ebooks authors.', canonicalUrl: '/authors') ?>
 <main>
 	<section class="has-hero columns-layout">
 		<h1>Authors</h1>

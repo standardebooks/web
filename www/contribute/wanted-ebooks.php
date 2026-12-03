@@ -5,7 +5,7 @@ $advancedEbooks = Ebook::GetByIsWantedAndDifficulty(Enums\EbookPlaceholderDiffic
 
 $collections = Collection::GetAllByMissingEntries();
 ?>
-<?= Template::Header(title: 'Wanted Ebooks', highlight: 'contribute', description: 'A list of ebooks the Standard Ebooks editor would like to see produced, including suggestions for first-time producers.') ?>
+<?= Template::Header(title: 'Wanted Ebooks', highlight: 'contribute', description: 'A list of ebooks the Standard Ebooks editor would like to see produced, including suggestions for first-time producers.', canonicalUrl: '/contribute/wanted-ebooks') ?>
 <main>
 	<article>
 		<h1>Wanted Ebooks</h1>

@@ -1,4 +1,4 @@
-<?= Template::Header(title: 'Donating via a Donor-Advised Fund', highlight: 'donate', description: 'A guide to donating to Standard Ebooks via a Donor-Advised Fund.') ?>
+<?= Template::Header(title: 'Donating via a Donor-Advised Fund', highlight: 'donate', description: 'A guide to donating to Standard Ebooks via a Donor-Advised Fund.', canonicalUrl: '/help/donating-via-a-donor-advised-fund') ?>
 <main>
 	<article class="donate">
 		<h1>Donating via a Donor-Advised Fund</h1>

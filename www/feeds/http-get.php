@@ -31,7 +31,12 @@ try{
 catch(Exceptions\CollectionNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
 }
-?><?= Template::Header(title: $title, feedTitle: $feedTitle, feedUrl: $feedUrl, description: $description) ?>
+
+$canonicalUrl = '/collections/' . $target . '/feeds';
+if($collectionType == Enums\FeedCollectionType::Authors){
+	$canonicalUrl = '/ebooks/' . $target . '/feeds';
+}
+?><?= Template::Header(title: $title, feedTitle: $feedTitle, feedUrl: $feedUrl, description: $description, canonicalUrl: $canonicalUrl) ?>
 <main>
 	<article>
 		<h1>Ebook Feeds for <?= Formatter::EscapeHtml($label) ?></h1>
