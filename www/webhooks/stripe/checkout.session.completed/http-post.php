@@ -111,7 +111,17 @@ try{
 				$payment->User = clone $payment->User;
 			}
 
-			$payment->Create();
+			try{
+				$payment->Create();
+			}
+			catch(Exceptions\UserNotFoundException $ex){
+				if(!$ex->getPrevious() instanceof Exceptions\UserExistsException){
+					throw $ex;
+				}
+
+				// A fresh transaction can see the competing user insert.
+				throw new Exceptions\DatabaseTransactionRetryException('Could not find the user after a conflicting user insert.', previous: $ex);
+			}
 			$payment->ProcessPatronsCircleBenefits(Enums\CycleType::Yearly, ($checkoutSession->metadata['is_anonymous'] ?? null) !== 'false', null, $isPatronsCircleProduct);
 		});
 	}

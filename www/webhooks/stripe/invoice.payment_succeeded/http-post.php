@@ -66,7 +66,17 @@ try{
 				}
 				$subscription = clone $subscription;
 
-				$payment->Create();
+				try{
+					$payment->Create();
+				}
+				catch(Exceptions\UserNotFoundException $ex){
+					if(!$ex->getPrevious() instanceof Exceptions\UserExistsException){
+						throw $ex;
+					}
+
+					// A fresh transaction can see the competing user insert.
+					throw new Exceptions\DatabaseTransactionRetryException('Could not find the user after a conflicting user insert.', previous: $ex);
+				}
 				if($payment->UserId === null){
 					throw new Exceptions\WebhookException('Stripe recurring payment has no user.');
 				}

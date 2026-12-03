@@ -211,11 +211,11 @@ class Db{
 	}
 
 	/**
-	 * Execute a callback in a transaction; if a deadlock, snapshot conflict, or lock wait timeout occurs, retry the entire callback up to `$attempts` times.
+	 * Execute a callback in a transaction and retry it up to `$attempts` times if a retryable transaction failure occurs.
 	 *
 	 * Nested calls participate in the existing transaction and leave retries to its owner.
 	 *
-	 * Deadlocks, snapshot conflicts, and lock wait timeouts are handled by rolling back and retrying the entire transaction.
+	 * Each retry rolls back the failed transaction and starts a fresh one.
 	 *
 	 * @template T
 	 *
@@ -255,7 +255,7 @@ class Db{
 					throw $ex;
 				}
 
-				if(!$ex instanceof Exceptions\DatabaseDeadlockException || $attempt >= $attempts || !static::$_CanRetryTransaction){
+				if(!$ex instanceof Exceptions\DatabaseTransactionRetryException || $attempt >= $attempts || !static::$_CanRetryTransaction){
 					throw $ex;
 				}
 

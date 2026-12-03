@@ -288,7 +288,7 @@ final class Payment{
 	 * @throws Exceptions\PaymentExistsException If a `Payment` with this transaction ID already exists.
 	 * @throws Exceptions\PaymentInvalidException If the payment fields are invalid.
 	 * @throws Exceptions\UserInvalidException If a new user's fields are invalid.
-	 * @throws Exceptions\UserNotFoundException If this `Payment`'s `UserId` is set but the `User` can't be found.
+	 * @throws Exceptions\UserNotFoundException If the payment's user cannot be found by ID or after a conflicting insert. In the latter case, the previous exception is `UserExistsException`.
 	 * @throws Exceptions\SubscriptionNotFoundException If a linked fund subscription no longer exists.
 	 */
 	public function Create(): void{
@@ -321,9 +321,14 @@ final class Payment{
 					try{
 						$this->User->Create(requireEmail: false);
 					}
-					catch(Exceptions\UserExistsException){
+					catch(Exceptions\UserExistsException $ex){
 						// Another request may have created this user after the initial lookup.
-						$this->User = User::GetByEmail($this->User->Email);
+						try{
+							$this->User = User::GetByEmail($this->User->Email);
+						}
+						catch(Exceptions\UserNotFoundException){
+							throw new Exceptions\UserNotFoundException(previous: $ex);
+						}
 					}
 				}
 
