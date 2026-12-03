@@ -23,7 +23,8 @@ try{
 	}
 
 	$email = Http::$Request->Body->Get('email') ?? '';
-	$newsletterIds = array_unique(Http::$Request->Body->Get('newsletter-ids', 'array') ?? []);
+	$requestedNewsletterIds = Http::$Request->Body->Get('newsletter-ids', 'array') ?? [];
+	$newsletterIds = array_unique(array_filter($requestedNewsletterIds, 'is_string'));
 	$newsletters = [];
 	foreach($newsletterIds as $newsletterId){
 		if(ctype_digit($newsletterId)){
