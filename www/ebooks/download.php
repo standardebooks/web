@@ -3,34 +3,23 @@
  * GET	/ebooks/:url-path/downloads/*
  *
  * Download an ebook file, i.e. an epub or azw3 file.
+ *
+ * For an available file, a request that passes any applicable rate-limit checks skips the donation page if any of these conditions apply.
+ * - The user is logged in.
+ * - The `hide-donation-messages` cookie is true and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
+ * - The `download-count` cookie is greater than four and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
+ * - The `identifier` matches an email address or API key for an account with `CanAccessFeeds`.
+ * - The `download-token` is valid for the requested file.
  */
 
 use Safe\DateTimeImmutable;
+use Uri\Rfc3986\Uri;
 
 $ebook = null;
 $downloadUrl = null;
 $downloadCount = Http::$Request->Cookies->Get('download-count', 'int') ?? 0;
 
-// The download source is set in feed links and meta refresh links. It is `null` on links from `www/ebooks/http-get.php`.
-$source = Enums\EbookDownloadSource::tryFrom(Http::$Request->QueryString->Get('source') ?? '');
 $hasEligibleIdentifier = Feed::IdentifierCanAccessFeeds(Http::$Request->QueryString->Get('identifier'));
-
-// Skip the thank you page if any of these are true:
-// - The user is logged in.
-// - The user recently donated.
-// - Their `download-count` cookie is above some amount.
-// - The download identifier belongs to an account with feed access.
-// - The link is from the download page.
-$skipThankYouPage = isset(Session::$User) || (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4 || $hasEligibleIdentifier || $source === Enums\EbookDownloadSource::DownloadPage;
-
-if($hasEligibleIdentifier){
-	$source = Enums\EbookDownloadSource::Feed;
-}
-
-// `$source` will be `null` for users that skip the download page because they are logged in, recently donated, or have a high `download-count` cookie, but they are downloading from the web so that's how their download should be recorded.
-if($skipThankYouPage && !isset($source)){
-	$source = Enums\EbookDownloadSource::DownloadPage;
-}
 
 try{
 	/** @var non-falsy-string $urlPath Contains the portion of the URL (without query string) that comes after `https://standardebooks.org/ebooks/`. */
@@ -80,13 +69,34 @@ try{
 		}
 	}
 
-	if($skipThankYouPage){
+	$downloadUrl = $ebook->GetDownloadUrl($format);
+	if($downloadUrl === null){
+		throw new Exceptions\FileInvalidException();
+	}
+
+	// A valid continuation token lets the donation page start the download even without cookies.
+	$hasValidDownloadToken = EbookDownloadToken::IsValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
+
+	$hasDownloadCookie = (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4;
+	$hasCookieExemption = false;
+	$referrer = Http::$Request->Headers['referer'] ?? null;
+	if($hasDownloadCookie && $referrer !== null){
+		$referrerUrl = Uri::parse($referrer);
+		$referrerHost = $referrerUrl?->getHost() ?? '';
+		$hasCookieExemption = $referrerHost === 'standardebooks.org' || str_ends_with($referrerHost, '.standardebooks.org');
+	}
+
+	if(isset(Session::$User) || $hasCookieExemption || $hasEligibleIdentifier || $hasValidDownloadToken){
 		// Download the file directly, without showing the thank you page.
-		$downloadUrl = $ebook->GetDownloadUrl($format);
 		$downloadPath = WEB_ROOT . $downloadUrl;
 
 		if(!is_file($downloadPath)){
 			throw new Exceptions\FileInvalidException();
+		}
+
+		$source = Enums\EbookDownloadSource::DownloadPage;
+		if($hasEligibleIdentifier || (!$hasValidDownloadToken && Http::$Request->QueryString->Get('source') === Enums\EbookDownloadSource::Feed->value)){
+			$source = Enums\EbookDownloadSource::Feed;
 		}
 
 		try{
@@ -105,7 +115,7 @@ try{
 		exit();
 	}
 
-	$downloadUrl = $ebook->GetDownloadUrl($format, Enums\EbookDownloadSource::DownloadPage);
+	$downloadUrl .= '?download-token=' . EbookDownloadToken::Create($downloadUrl);
 
 	// Increment local download count, expires in 2 weeks.
 	$downloadCount++;
