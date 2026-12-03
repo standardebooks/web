@@ -1,4 +1,7 @@
 <?
+use function Safe\ob_get_clean;
+use function Safe\ob_start;
+
 try{
 	$query = Http::$Request->QueryString->Get('query') ?? '';
 	$page = Http::$Request->QueryString->Get('page', 'int') ?? 1;
@@ -10,7 +13,12 @@ try{
 		throw new Exceptions\NotFoundException();
 	}
 
-	Feed::RequireAccess();
+	$identifier = null;
+	$username = Http::$Request->Username;
+	if(Feed::IdentifierCanAccessFeeds($username)){
+		$identifier = $username;
+	}
+	Feed::RequireAccess($identifier !== null);
 
 	if($perPage <= 0 || $perPage > RESULTS_MAX_PER_PAGE){
 		$perPage = EBOOKS_PER_PAGE;
@@ -44,12 +52,10 @@ try{
 				$searchFeedUrl = '/feeds/opds/all?query=' . urlencode($query) . '&page=' . $result->Page . '&per-page=' . $perPage;
 				$searchFeed = new OpdsAcquisitionFeed('Search Results', 'Results for “' . $query . '”', $searchFeedUrl, '', $result->Results, null);
 				$searchFeed->Updated = NOW;
-				header('content-type: ' . $targetMimeType);
-				print($searchFeed->ToJsonString());
-				exit();
+				OpdsFeed::ServeWithDownloadLinks($searchFeed->ToJsonString(), $targetMimeType, $identifier);
 			}
 
-			header('content-type: application/atom+xml;profile=opds-catalog');
+			ob_start();
 			break;
 	}
 
@@ -126,4 +132,5 @@ catch(Exceptions\PageOutOfBoundsException $ex){
 			<?= Template::OpdsAcquisitionEntry(entry: $ebook) ?>
 		<? } ?>
 	</feed>
+	<? OpdsFeed::ServeWithDownloadLinks(ob_get_clean(), Feed::NegotiateMimeType('/feeds/opds/'), $identifier); ?>
 <? } ?>

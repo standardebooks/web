@@ -13,13 +13,19 @@ $downloadCount = Http::$Request->Cookies->Get('download-count', 'int') ?? 0;
 
 // The download source is set in feed links and meta refresh links. It is `null` on links from `www/ebooks/http-get.php`.
 $source = Enums\EbookDownloadSource::tryFrom(Http::$Request->QueryString->Get('source') ?? '');
+$hasEligibleIdentifier = Feed::IdentifierCanAccessFeeds(Http::$Request->QueryString->Get('identifier'));
 
 // Skip the thank you page if any of these are true:
 // - The user is logged in.
 // - The user recently donated.
 // - Their `download-count` cookie is above some amount.
-// - The link is from a specific source.
-$skipThankYouPage = isset(Session::$User) || (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4 || isset($source);
+// - The download identifier belongs to an account with feed access.
+// - The link is from the download page.
+$skipThankYouPage = isset(Session::$User) || (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4 || $hasEligibleIdentifier || $source === Enums\EbookDownloadSource::DownloadPage;
+
+if($hasEligibleIdentifier){
+	$source = Enums\EbookDownloadSource::Feed;
+}
 
 // `$source` will be `null` for users that skip the download page because they are logged in, recently donated, or have a high `download-count` cookie, but they are downloading from the web so that's how their download should be recorded.
 if($skipThankYouPage && !isset($source)){

@@ -14,8 +14,9 @@ try{
 	$relativePath = $path;
 
 	$targetMimeType = Feed::NegotiateMimeType($relativePath);
+	$isOpds = preg_match('/^\/feeds\/opds\//iu', $relativePath) === 1;
 
-	if(preg_match('/^\/feeds\/opds/ius', $relativePath)){
+	if($isOpds){
 		header('vary: Accept', false);
 		$relativePath = OpdsFeed::GetPath($relativePath, $targetMimeType);
 	}
@@ -32,6 +33,7 @@ try{
 		$isNewReleasesFeed = true;
 	}
 
+	$identifier = null;
 	if(!$isNewReleasesFeed){
 		// Certain user agents may bypass login entirely.
 		$isUserAgentAllowed = false;
@@ -46,9 +48,20 @@ try{
 						', [$userAgent]);
 		}
 
-		if(!$isUserAgentAllowed){
-			Feed::RequireAccess();
+		if($isOpds || !$isUserAgentAllowed){
+			$username = Http::$Request->Username;
+			if(Feed::IdentifierCanAccessFeeds($username)){
+				$identifier = $username;
+			}
 		}
+
+		if(!$isUserAgentAllowed){
+			Feed::RequireAccess($identifier !== null);
+		}
+	}
+
+	if($isOpds){
+		OpdsFeed::ServeCatalog($path, $targetMimeType, $identifier);
 	}
 
 	// Everything OK, serve the file using Apache.

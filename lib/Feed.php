@@ -47,15 +47,17 @@ abstract class Feed{
 	abstract public function SaveIfChanged(): bool;
 
 	/**
-	 * Require feed access through a logged-in account or an email address or API key sent with HTTP Basic authentication.
+	 * Check whether an email address or API key belongs to an account with feed access.
 	 */
-	public static function RequireAccess(): void{
-		$canAccessFeeds = Session::$User?->Benefits->CanAccessFeeds ?? false;
-		if(!$canAccessFeeds && Http::$Request->Username !== null){
-			$canAccessFeeds = Db::QueryBool('select exists(select * from Users u inner join Benefits b using (UserId) where (u.Email = ? or u.Uuid = ?) and b.CanAccessFeeds = true)', [Http::$Request->Username, Http::$Request->Username]);
-		}
+	public static function IdentifierCanAccessFeeds(?string $identifier): bool{
+		return $identifier !== null && Db::QueryBool('select exists(select * from Users u inner join Benefits b using (UserId) where (u.Email = ? or u.Uuid = ?) and b.CanAccessFeeds = true)', [$identifier, $identifier]);
+	}
 
-		if($canAccessFeeds){
+	/**
+	 * Require feed access through a logged-in account or an eligible Basic Auth identifier.
+	 */
+	public static function RequireAccess(bool $hasBasicAuthAccess): void{
+		if((Session::$User?->Benefits->CanAccessFeeds ?? false) || $hasBasicAuthAccess){
 			return;
 		}
 
