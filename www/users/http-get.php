@@ -63,6 +63,34 @@ try{
 	elseif(Session::$User->Benefits->CanEditUsers){
 		$subscriptions = Db::Query('select * from Subscriptions where UserId = ? order by CreatedAt desc', [$user->UserId], Subscription::class);
 	}
+
+	$hasActivePatron = false;
+	$patronEndDate = null;
+	$patron = $user->Patron;
+	if($patron !== null && $patron->EndedAt === null){
+		$hasActivePatron = true;
+
+		if($patron->SubscriptionId !== null){
+			// Match the renewal window in the Patrons Circle expiration job, including its 15-day grace period.
+			$patronEndsAt = Db::Query('
+				select case s.CycleType
+					when ? then p.CreatedAt + interval 1 month + interval 15 day
+					when ? then p.CreatedAt + interval 1 year + interval 15 day
+				end as EndsAt
+				from Subscriptions s
+				inner join Payments p on p.SubscriptionId = s.SubscriptionId
+				where s.SubscriptionId = ? and s.Processor = ? and s.EndedAt is not null and p.RefundedAt is null
+				order by p.CreatedAt desc
+				limit 1
+			', [Enums\CycleType::Monthly, Enums\CycleType::Yearly, $patron->SubscriptionId, Enums\PaymentProcessorType::Stripe])[0]->EndsAt ?? null;
+			if($patronEndsAt instanceof \Safe\DateTimeImmutable){
+				$patronEndDate = $patronEndsAt->format('F j');
+				if($patronEndsAt->format('Y') !== NOW->format('Y')){
+					$patronEndDate .= $patronEndsAt->format(', Y');
+				}
+			}
+		}
+	}
 }
 catch(Exceptions\UserNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);
@@ -97,7 +125,7 @@ catch(Exceptions\PermissionsInvalidException){
 				<dt>Email:</dt>
 				<dd><?= Formatter::EscapeHtml($user->Email) ?></dd>
 				<dt>Patrons Circle membership:</dt>
-				<dd><?= $user->Patron !== null && $user->Patron->EndedAt === null ? 'Active' : 'Inactive' ?></dd>
+			<dd><? if($hasActivePatron){ ?>Active<? }else{ ?>Inactive<? } ?><? if($patronEndDate !== null){ ?> (canceled, ends <?= $patronEndDate ?>)<? } ?></dd>
 			</dl>
 			<h2>Newsletter subscriptions</h2>
 			<? if(sizeof($user->NewsletterSubscriptions) === 0){ ?>
@@ -161,7 +189,7 @@ catch(Exceptions\PermissionsInvalidException){
 
 			<ul role="menu">
 				<li><a href="<?= $user->EditUrl ?>">Edit user</a></li>
-				<? if($user->Patron === null || $user->Patron->EndedAt !== null){ ?>
+				<? if(!$hasActivePatron){ ?>
 					<li><a href="<?= $user->Url ?>/patrons/new">Make Patron</a></li>
 				<? } ?>
 				<? if($user->Benefits->CanManageProjects || $user->Benefits->CanReviewProjects){ ?>
@@ -202,17 +230,17 @@ catch(Exceptions\PermissionsInvalidException){
 			<h2>Patron info</h2>
 			<dl>
 				<dt>Is Patron:</dt>
-				<dd><? if($user->Patron !== null && $user->Patron->EndedAt === null){ ?>☑<? }else{ ?>☐<? } ?></dd>
-				<? if($user->Patron !== null && $user->Patron->EndedAt === null){ ?>
+				<dd><? if($hasActivePatron){ ?>☑<? }else{ ?>☐<? } ?><? if($patronEndDate !== null){ ?> (canceled, ends <?= $patronEndDate ?>)<? } ?></dd>
+				<? if($patron !== null && $hasActivePatron){ ?>
 					<dt>Created:</dt>
-					<dd><?= $user->Patron->CreatedAt->format(Enums\DateTimeFormat::FullDateTime->value) ?></dd>
+					<dd><?= $patron->CreatedAt->format(Enums\DateTimeFormat::FullDateTime->value) ?></dd>
 					<dt>Cycle type:</dt>
-					<dd><?= ucfirst($user->Patron->CycleType->value) ?></dd>
+					<dd><?= ucfirst($patron->CycleType->value) ?></dd>
 					<dt>Is anonymous:</dt>
-					<dd><? if($user->Patron->IsAnonymous){ ?>☑<? }else{ ?>☐<? } ?></dd>
-					<? if($user->Patron->AlternateName !== null){ ?>
+					<dd><? if($patron->IsAnonymous){ ?>☑<? }else{ ?>☐<? } ?></dd>
+					<? if($patron->AlternateName !== null){ ?>
 						<dt>Alternate credit:</dt>
-						<dd><?= Formatter::EscapeHtml($user->Patron->AlternateName) ?></dd>
+						<dd><?= Formatter::EscapeHtml($patron->AlternateName) ?></dd>
 					<? } ?>
 				<? } ?>
 			</dl>
