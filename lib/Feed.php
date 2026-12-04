@@ -47,6 +47,19 @@ abstract class Feed{
 	abstract public function SaveIfChanged(): bool;
 
 	/**
+	 * Check whether the request's user agent matches the feed allowlist.
+	 */
+	public static function IsUserAgentAllowed(?string $userAgent): bool{
+		return $userAgent !== null && Db::QueryBool('
+			select exists(
+				select *
+				from FeedUserAgents
+				where instr(?, UserAgent)
+			)
+		', [$userAgent]);
+	}
+
+	/**
 	 * Check whether an email address or API key belongs to an account with feed access.
 	 */
 	public static function IdentifierCanAccessFeeds(?string $identifier): bool{

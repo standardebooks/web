@@ -36,17 +36,7 @@ try{
 	$identifier = null;
 	if(!$isNewReleasesFeed){
 		// Certain user agents may bypass login entirely.
-		$isUserAgentAllowed = false;
-		$userAgent = Http::$Request->Headers['user-agent'] ?? null;
-		if(isset($userAgent)){
-			$isUserAgentAllowed = Db::QueryBool('
-							select exists(
-								select *
-								from FeedUserAgents
-								where instr(?, UserAgent)
-							)
-						', [$userAgent]);
-		}
+		$isUserAgentAllowed = Feed::IsUserAgentAllowed(Http::$Request->Headers['user-agent'] ?? null);
 
 		if($isOpds || !$isUserAgentAllowed){
 			$username = Http::$Request->Username;
