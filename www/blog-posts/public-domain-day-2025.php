@@ -157,9 +157,11 @@ ksort($ebooksWithDescriptions);
 								</div>
 							<? } ?>
 							<?= $ebookGroup['description'] ?>
-							<p>
-								<a href="<?= $ebookGroup['ebook']->Url ?>">Download and read for free →</a>
-							</p>
+							<? if(!$ebookGroup['ebook']->IsPlaceholder()){ ?>
+								<p class="download-link">
+									<a href="<?= $ebookGroup['ebook']->Url ?>">Download and read for free →</a>
+								</p>
+							<? } ?>
 						</div>
 					</li>
 				<? } ?>

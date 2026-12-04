@@ -11,7 +11,7 @@
 	margin-left: 1rem;
 }
 
-.public-domain-day div + div > p:last-child{
+.public-domain-day .download-link{
 	text-align: right;
 	font-style: italic;
 }
