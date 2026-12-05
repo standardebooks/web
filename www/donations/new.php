@@ -41,8 +41,13 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 <main>
 	<section class="narrow has-hero donate">
 		<hgroup>
-			<h1>Make a Donation</h1>
-			<p>towards free literature, beautifully presented</p>
+			<? if($joinPatronsCircle){ ?>
+				<h1>Join the Patrons Circle</h1>
+				<p>and support humanity’s best literature, beautifully presented</p>
+			<? }else{ ?>
+				<h1>Make a Donation</h1>
+				<p>towards free literature, beautifully presented</p>
+			<? } ?>
 		</hgroup>
 		<picture data-caption="One Dollar Silver Certificate. Victor Dubreuil, circa 1910">
 			<source srcset="/images/one-dollar-silver-certificate@2x.avif 2x, /images/one-dollar-silver-certificate.avif 1x" type="image/avif"/>

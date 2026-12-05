@@ -14,7 +14,7 @@ use function Safe\preg_replace;
  * @method static string CollectionMembershipFieldset(int $index, ?CollectionMembership $collectionMembership)
  * @method static string ContributeAlert()
  * @method static string DonationAlert()
- * @method static string DonationDrive(bool $autoHide = true, bool $showDonateButton = true)
+ * @method static string DonationDrive(bool $autoHide = true, bool $showCounterDonateButton = true)
  * @method static string EbookCarousel(array<Ebook> $ebooks, bool $isMultiSize = false)
  * @method static string EbookGrid(array<Ebook> $ebooks, ?Collection $collection = null, Enums\ViewType $view = Enums\ViewType::Grid)
  * @method static string EbookMetadata(Ebook $ebook, bool $showPlaceholderMetadata = false)

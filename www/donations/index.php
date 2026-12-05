@@ -14,7 +14,7 @@ $donateUrl = $donationCounter === null ? '/donations/new' : 'https://fundraising
 			<h1>Donate to Standard Ebooks</h1>
 			<p>and help bring the beauty of literature to the digital age</p>
 		</hgroup>
-		<?= Template::DonationDrive(autoHide: false, showDonateButton: false) ?>
+		<?= Template::DonationDrive(autoHide: false, showCounterDonateButton: false) ?>
 		<picture data-caption="The Quiet Hour. Albert Chevallier Tayler, 1925">
 			<source srcset="/images/the-quiet-hour@2x.avif 2x, /images/the-quiet-hour.avif 1x" type="image/avif"/>
 			<source srcset="/images/the-quiet-hour@2x.jpg 2x, /images/the-quiet-hour.jpg 1x" type="image/jpeg"/>
@@ -40,7 +40,7 @@ $donateUrl = $donationCounter === null ? '/donations/new' : 'https://fundraising
 			</p>
 		</section>
 		<section id="patrons-circle">
-			<h2>Join the Patrons Circle<a class="heading-permalink" href="#patrons-circle" aria-label="Permalink"></a></h2>
+			<h2>The Standard Ebooks Patrons Circle<a class="heading-permalink" href="#patrons-circle" aria-label="Permalink"></a></h2>
 			<p>Members of the Patrons Circle are steadfast supporters of free, unrestricted, and beautifully presented digital literature. Besides helping support the creation of free, gorgeous ebooks, they also have a direct voice in shaping the future of the Standard Ebooks catalog.</p>
 			<p>Membership in the Patrons Circle is limited to individuals only. Organizations, please see <a href="#corporate-sponsors">corporate sponsorship</a> instead.</p>
 			<div class="join-patrons-circle-callout">

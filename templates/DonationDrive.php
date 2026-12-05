@@ -15,7 +15,7 @@ if(
 }
 
 $autoHide ??= true;
-$showDonateButton ??= true;
+$showCounterDonateButton ??= true;
 
 $deadline = $donationDrive->EndAt->setTimezone(SITE_TZ)->format('F j');
 $timeLeft = NOW->diff($donationDrive->EndAt);
@@ -98,11 +98,9 @@ if($donationDrive instanceof DonationCounter){
 			<p>It takes a huge amount of resources and highly-skilled work to create and distribute each of our free ebooks, and we need your support to keep it up. That’s why we want to welcome <?= number_format($donationDrive->CurrentTarget) ?> new patrons by <?= $deadline ?>. It’s our patrons who keep us on the stable financial footing we need to continue producing and giving away beautiful ebooks.</p>
 			<p>Will you become a patron, and support free and unrestricted digital literature?</p>
 		<? } ?>
-		<? if($showDonateButton){ ?>
-			<p class="donate-button">
-				<a class="button" href="/donate#patrons-circle">Join the patrons circle</a>
-			</p>
-		<? } ?>
+		<p class="donate-button">
+			<a class="button" href="/donate#patrons-circle">Join the patrons circle</a>
+		</p>
 	<? } ?>
 	<? if($donationDrive instanceof DonationCounter){ ?>
 		<header>
@@ -116,7 +114,7 @@ if($donationDrive instanceof DonationCounter){
 		<p>The winners of this award are determined by a drawing, and through <?= $deadline ?> <strong>each one-time donation of any amount to Standard Ebooks will earn us one entry in the drawing.</strong> The more one-time donations we get, the more chances we have to win <?= Formatter::FormatCurrency($donationDrive->MatchAmount, true) ?>!</p>
 		<p>Will you help us with a one-time donation, in any amount? <strong>This is a great time to <a href="/donate#patrons-circle">join our Patrons Circle</a> with a donation of <?= Formatter::FormatCurrency(PATRONS_CIRCLE_YEARLY_COST, true) ?>.</strong> Not only will your donation support us directly, but it’ll earn us one more entry in this big giveaway.</p>
 		<p>Will you show your support for free, beautiful digital literature?</p>
-		<? if($showDonateButton){ ?>
+		<? if($showCounterDonateButton){ ?>
 			<p class="donate-button">
 				<a class="button" href="/donate">Make a one-time donation!</a>
 			</p>
