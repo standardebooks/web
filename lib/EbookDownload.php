@@ -1,13 +1,16 @@
 <?
 
 use Safe\DateTimeImmutable;
+use function Safe\preg_match;
 
-class EbookDownload{
+class EbookDownload extends EbookAsset{
 	public int $EbookId;
 	public DateTimeImmutable $CreatedAt;
 	public ?string $IpAddress;
 	public ?string $UserAgent;
 	public ?Enums\EbookDownloadSource $Source;
+
+	private const TOKEN_LIFETIME_SECONDS = 30;
 
 	private const BOT_KEYWORDS = [
 		'bot', 'crawl', 'spider', 'slurp', 'chatgpt', 'search',
@@ -20,6 +23,31 @@ class EbookDownload{
 
 	/** @var array<string, int> $RateLimitedIpHash */
 	protected static array $RateLimitedIpHash;
+
+	/**
+	 * Create a short-lived token for the donation page's automatic ebook download.
+	 *
+	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If the signing key is missing or invalid.
+	 */
+	public static function CreateToken(string $downloadUrl): string{
+		$expiresAt = (string)(NOW->getTimestamp() + self::TOKEN_LIFETIME_SECONDS);
+		return $expiresAt . '.' . self::Sign($expiresAt . '|' . $downloadUrl);
+	}
+
+	/**
+	 * Check whether the token permits an immediate download of this ebook file.
+	 *
+	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If a current token needs verification and the signing key is missing or invalid.
+	 */
+	public static function IsTokenValid(?string $token, string $downloadUrl): bool{
+		if($token === null || !preg_match('/\A([0-9]{1,12})\.([a-f0-9]{64})\z/', $token, $matches)){
+			return false;
+		}
+
+		$expiresAt = (int)$matches[1];
+		$now = NOW->getTimestamp();
+		return $expiresAt > $now && $expiresAt <= $now + self::TOKEN_LIFETIME_SECONDS && hash_equals(self::Sign($matches[1] . '|' . $downloadUrl), $matches[2]);
+	}
 
 	/**
 	 * Returns a hash of IP addresses of the form:

@@ -124,7 +124,7 @@ class NewsletterMailing{
 	// *******
 
 	/**
-	 * On sending, in `$BodyHtml` the string `SE_UNSUBSCRIBE_URL` is replaced by `self::$UnsubscribeUrl`, and the string `SE_FIRST_NAME` is replaced by the recipient's first name, or removed if there is no first name.
+	 * On sending, cover image URLs are signed, `SE_UNSUBSCRIBE_URL` is replaced by the unsubscribe URL, and `SE_FIRST_NAME` is replaced by the recipient's first name or removed.
 	 *
 	 * @throws Exceptions\NewsletterMailingInvalidException If the `NewsletterMailing` is invalid.
 	 * @throws Exceptions\EmailAddressInvalidException If any of the recipient email addresses is invalid.
@@ -135,6 +135,7 @@ class NewsletterMailing{
 			// Validate this again to make double sure the mailing is valid.
 			$this->Validate();
 
+			$bodyHtml = EbookCoverImage::SignImageUrls((string)$this->BodyHtml);
 			$emailMessages = [];
 			foreach($this->Recipients as $newsletterSubscription){
 				if($newsletterSubscription->User->Email === null){
@@ -149,7 +150,7 @@ class NewsletterMailing{
 				$em->Subject = $this->Subject;
 				$em->Priority = Enums\Priority::Low;
 				$em->UnsubscribeUrl = SITE_URL . $newsletterSubscription->DeleteUrl;
-				$em->BodyHtml = str_replace(NEWSLETTER_UNSUBSCRIBE_URL_VARIABLE, Formatter::EscapeHtml($em->UnsubscribeUrl), $this->BodyHtml);
+				$em->BodyHtml = str_replace(NEWSLETTER_UNSUBSCRIBE_URL_VARIABLE, Formatter::EscapeHtml($em->UnsubscribeUrl), $bodyHtml);
 				if($newsletterSubscription->User->FirstName !== null){
 					$em->BodyHtml = str_replace(NEWSLETTER_FIRST_NAME_VARIABLE, Formatter::EscapeHtml($newsletterSubscription->User->FirstName), $em->BodyHtml);
 				}

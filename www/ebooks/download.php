@@ -81,7 +81,7 @@ try{
 	}
 
 	// A valid continuation token lets the donation page start the download even without cookies.
-	$hasValidDownloadToken = EbookDownloadToken::IsValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
+	$hasValidDownloadToken = EbookDownload::IsTokenValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
 
 	$hasDownloadCookie = (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4;
 	$hasCookieExemption = false;
@@ -115,7 +115,7 @@ try{
 		exit();
 	}
 
-	$downloadUrl .= '?download-token=' . EbookDownloadToken::Create($downloadUrl);
+	$downloadUrl .= '?download-token=' . EbookDownload::CreateToken($downloadUrl);
 
 	// Increment local download count, expires in 2 weeks.
 	$downloadCount++;
