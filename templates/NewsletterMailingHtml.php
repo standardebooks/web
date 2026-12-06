@@ -94,7 +94,7 @@ $bodyHtml = $bodyHtml ?? '';
 
 		h2{
 			font-size: 1.5em;
-			margin-top: 4em;
+			margin-top: 2em;
 			margin-bottom: 0;
 		}
 
