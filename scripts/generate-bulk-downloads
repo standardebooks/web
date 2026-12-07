@@ -76,69 +76,78 @@ function rrmdir(string $src): void{
 }
 
 /**
+ * Build and copy a bulk-download ZIP, removing the temporary archive on exit.
  * @param array<Ebook> $ebooks
+ * @throws Exceptions\BulkDownloadZipFileInvalidException If the temporary archive cannot be opened or finalized.
  */
 function CreateZip(string $filePath, array $ebooks, Enums\BulkDownloadFormatType $format, string $webRoot): void{
-	$tempFilename = tempnam(sys_get_temp_dir(), "se-ebooks");
+	$tempFilename = tempnam(sys_get_temp_dir(), 'se-ebooks');
 
-	$zip = new ZipArchive();
+	try{
+		$zip = new ZipArchive();
 
-	if($zip->open($tempFilename, ZipArchive::OVERWRITE) !== true){
-		Cli::ExitWithError('Can\'t open file: [link=file://' . $tempFilename . '][path]' . $tempFilename . '[/].');
-	}
-
-	foreach($ebooks as $ebook){
-		switch($format){
-			case Enums\BulkDownloadFormatType::Epub:
-				if($ebook->EpubUrl !== null){
-					$ebookFilePath = $webRoot . '/' . $ebook->EpubUrl;
-					$zip->addFile($ebookFilePath, basename($ebookFilePath));
-				}
-				break;
-			case Enums\BulkDownloadFormatType::Azw3:
-				if($ebook->Azw3Url !== null){
-					$ebookFilePath = $webRoot . '/' . $ebook->Azw3Url;
-					$folderName = basename($ebookFilePath, '.azw3');
-					$zip->addFile($ebookFilePath, $folderName . '/' . basename($ebookFilePath));
-
-					if($ebook->KindleCoverUrl !== null){
-						$ebookThumbnailPath = $webRoot . '/' . $ebook->KindleCoverUrl;
-						$zip->addFile($ebookThumbnailPath, $folderName . '/' . basename($ebookThumbnailPath));
-					}
-				}
-				break;
-			case Enums\BulkDownloadFormatType::Kepub:
-				if($ebook->KepubUrl !== null){
-					$ebookFilePath = $webRoot . '/' . $ebook->KepubUrl;
-					$zip->addFile($ebookFilePath, basename($ebookFilePath));
-				}
-				break;
-			case Enums\BulkDownloadFormatType::AdvancedEpub:
-				if($ebook->AdvancedEpubUrl !== null){
-					$ebookFilePath = $webRoot . '/' . $ebook->AdvancedEpubUrl;
-					$zip->addFile($ebookFilePath, basename($ebookFilePath));
-				}
-				break;
-			case Enums\BulkDownloadFormatType::Xhtml:
-				if($ebook->TextSinglePageUrl){
-					$ebookFilePath = $webRoot . '/' . $ebook->TextSinglePageUrl . '.xhtml';
-
-					// Strip the navigation header that was added as part of the deploy process.
-					$xhtml = file_get_contents($ebookFilePath);
-					$xhtml = preg_replace('|<body><header><nav>.+?</nav></header>|ius', '<body>', $xhtml);
-
-					$zip->addFromString(str_replace('single-page', $ebook->UrlSafeIdentifier, basename($ebookFilePath)), $xhtml);
-				}
-				break;
+		if($zip->open($tempFilename, ZipArchive::OVERWRITE) !== true){
+			throw new Exceptions\BulkDownloadZipFileInvalidException('Could not open temporary ZIP at ' . $tempFilename . '.');
 		}
+
+		foreach($ebooks as $ebook){
+			switch($format){
+				case Enums\BulkDownloadFormatType::Epub:
+					if($ebook->EpubUrl !== null){
+						$ebookFilePath = $webRoot . '/' . $ebook->EpubUrl;
+						$zip->addFile($ebookFilePath, basename($ebookFilePath));
+					}
+					break;
+				case Enums\BulkDownloadFormatType::Azw3:
+					if($ebook->Azw3Url !== null){
+						$ebookFilePath = $webRoot . '/' . $ebook->Azw3Url;
+						$folderName = basename($ebookFilePath, '.azw3');
+						$zip->addFile($ebookFilePath, $folderName . '/' . basename($ebookFilePath));
+
+						if($ebook->KindleCoverUrl !== null){
+							$ebookThumbnailPath = $webRoot . '/' . $ebook->KindleCoverUrl;
+							$zip->addFile($ebookThumbnailPath, $folderName . '/' . basename($ebookThumbnailPath));
+						}
+					}
+					break;
+				case Enums\BulkDownloadFormatType::Kepub:
+					if($ebook->KepubUrl !== null){
+						$ebookFilePath = $webRoot . '/' . $ebook->KepubUrl;
+						$zip->addFile($ebookFilePath, basename($ebookFilePath));
+					}
+					break;
+				case Enums\BulkDownloadFormatType::AdvancedEpub:
+					if($ebook->AdvancedEpubUrl !== null){
+						$ebookFilePath = $webRoot . '/' . $ebook->AdvancedEpubUrl;
+						$zip->addFile($ebookFilePath, basename($ebookFilePath));
+					}
+					break;
+				case Enums\BulkDownloadFormatType::Xhtml:
+					if($ebook->TextSinglePageUrl){
+						$ebookFilePath = $webRoot . '/' . $ebook->TextSinglePageUrl . '.xhtml';
+
+						// Strip the navigation header that was added as part of the deploy process.
+						$xhtml = file_get_contents($ebookFilePath);
+						$xhtml = preg_replace('|<body><header><nav>.+?</nav></header>|ius', '<body>', $xhtml);
+
+						$zip->addFromString(str_replace('single-page', $ebook->UrlSafeIdentifier, basename($ebookFilePath)), $xhtml);
+					}
+					break;
+			}
+		}
+
+		if(!$zip->close()){
+			throw new Exceptions\BulkDownloadZipFileInvalidException('Could not finalize temporary ZIP at ' . $tempFilename . '.');
+		}
+
+		// Copy the archive because bulk downloads may be symlinked to another filesystem.
+		copy($tempFilename, $filePath);
 	}
-
-	$zip->close();
-
-	// We have to do a copy, then unlink because `rename()` can't rename across file systems.
-	// If the bulk downloads are symlinked to a storage volume, then `rename()` won't work.
-	copy($tempFilename, $filePath);
-	@unlink($tempFilename);
+	finally{
+		// Release the archive before deleting its temporary file.
+		unset($zip);
+		@unlink($tempFilename);
+	}
 }
 
 /**
