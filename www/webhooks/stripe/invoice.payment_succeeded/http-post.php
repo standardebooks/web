@@ -2,7 +2,7 @@
 /**
  * POST		/webhooks/stripe/invoice.payment_succeeded
  *
- * Record a successful recurring Stripe donation.
+ * Record a successful recurring Stripe payment or a newsletter placement payment.
  */
 
 use Safe\DateTimeImmutable;
@@ -29,7 +29,7 @@ try{
 		||
 		$invoice->amount_paid <= 0
 		||
-		!$stripeSubscription instanceof \Stripe\Subscription
+		is_string($stripeSubscription)
 	){
 		http_response_code(Enums\HttpCode::NoContent->value);
 		return;
@@ -39,10 +39,8 @@ try{
 		throw new Exceptions\WebhookException('Incomplete Stripe data.');
 	}
 
-	// Reject unsupported subscriptions before creating any local payment or user.
-	$subscription = Subscription::FromStripe($stripeSubscription);
-
-	// An invoice can have multiple payments, so record each successful PaymentIntent separately.
+	// Find and record the successful PaymentIntent for the invoice.
+	$subscription = null;
 	foreach($invoice->payments->autoPagingIterator() as $invoicePayment){
 		if($invoicePayment->status !== 'paid' || $invoicePayment->amount_paid <= 0 || $invoicePayment->payment->type !== 'payment_intent'){
 			continue;
@@ -54,17 +52,21 @@ try{
 
 		$paymentIntent = $stripe->paymentIntents->retrieve($invoicePayment->payment->payment_intent, ['expand' => ['latest_charge.balance_transaction']]);
 
-		$payment = Payment::FromStripeWebhook($paymentIntent, $stripeSubscription, $customer);
+		$payment = Payment::FromStripeWebhook($paymentIntent, $stripeSubscription ?? $invoice, $customer);
 		$payment->CreatedAt = new DateTimeImmutable('@' . $invoicePayment->status_transitions->paid_at);
+
+		if($stripeSubscription instanceof \Stripe\Subscription && $payment->Product !== Enums\ProductType::NewsletterPlacement){
+			$subscription ??= Subscription::FromStripe($stripeSubscription);
+		}
 
 		try{
 			Db::Transaction(function() use ($payment, $subscription, $stripeSubscription): void{
-				// Clone the payment, user, and subscription before each attempt can change them.
+				// Clone the mutable records so each transaction attempt starts from the same state.
 				$payment = clone $payment;
+
 				if($payment->User !== null){
 					$payment->User = clone $payment->User;
 				}
-				$subscription = clone $subscription;
 
 				try{
 					$payment->Create();
@@ -77,15 +79,29 @@ try{
 					// A fresh transaction can see the competing user insert.
 					throw new Exceptions\DatabaseTransactionRetryException('Could not find the user after a conflicting user insert.', previous: $ex);
 				}
+
+				if($subscription === null){
+					$payment->SendAdminPurchaseEmail();
+					return;
+				}
+
+				$subscription = clone $subscription;
+
 				if($payment->UserId === null){
 					throw new Exceptions\WebhookException('Stripe recurring payment has no user.');
 				}
+
 				$subscription->UserId = $payment->UserId;
 				$subscription->Create();
 				$payment->SubscriptionId = $subscription->SubscriptionId;
+				$payment->Subscription = $subscription;
 				Db::Query('update Payments set SubscriptionId = ? where PaymentId = ?', [$payment->SubscriptionId, $payment->PaymentId]);
-				$isPatronsCircleProduct = $stripeSubscription->items->data[0]->price->product === STRIPE_PATRONS_CIRCLE_PRODUCT_ID;
-				$payment->ProcessPatronsCircleBenefits($subscription->CycleType, ($stripeSubscription->metadata['is_anonymous'] ?? null) !== 'false', null, $isPatronsCircleProduct);
+				if($payment->Product === Enums\ProductType::PatronsCircle){
+					$payment->ProcessPatronsCircleBenefits($subscription->CycleType, ($stripeSubscription->metadata['is_anonymous'] ?? null) !== 'false', null);
+				}
+				elseif($payment->Product === Enums\ProductType::CorporateSponsorship){
+					$payment->SendAdminPurchaseEmail();
+				}
 			});
 		}
 		catch(Exceptions\PaymentExistsException){
@@ -93,6 +109,9 @@ try{
 		}
 	}
 
+	http_response_code(Enums\HttpCode::NoContent->value);
+}
+catch(Exceptions\UnsupportedStripeInvoiceException){
 	http_response_code(Enums\HttpCode::NoContent->value);
 }
 catch(Exceptions\SubscriptionInvalidException $ex){

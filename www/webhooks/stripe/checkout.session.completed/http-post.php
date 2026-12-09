@@ -2,7 +2,7 @@
 /**
  * POST		/webhooks/stripe/checkout.session.completed
  *
- * Record a completed Stripe subscription or one-time donation.
+ * Record a completed Stripe subscription or one-time payment.
  */
 
 $log = new Log();
@@ -18,7 +18,7 @@ try{
 
 	$stripe = new \Stripe\StripeClient(['api_key' => STRIPE_API_KEY, 'stripe_version' => STRIPE_API_VERSION]);
 
-	$checkoutSession = $stripe->checkout->sessions->retrieve($event->data->object->id, ['expand' => ['payment_intent.latest_charge.balance_transaction', 'subscription', 'customer']]);
+	$checkoutSession = $stripe->checkout->sessions->retrieve($event->data->object->id, ['expand' => ['payment_intent.latest_charge.balance_transaction', 'subscription', 'customer', 'line_items']]);
 	$paymentIntent = $checkoutSession->payment_intent;
 	$customer = $checkoutSession->customer;
 
@@ -79,7 +79,7 @@ try{
 		return;
 	}
 
-	if($checkoutSession->mode !== 'payment' || ($checkoutSession->metadata['frequency'] ?? null) !== 'once'){
+	if($checkoutSession->mode !== 'payment'){
 		http_response_code(Enums\HttpCode::NoContent->value);
 		return;
 	}
@@ -92,19 +92,10 @@ try{
 		throw new Exceptions\WebhookException('Incomplete Stripe data.');
 	}
 
-	$lineItems = $stripe->checkout->sessions->allLineItems($checkoutSession->id, ['limit' => 2]);
-	if(sizeof($lineItems->data) !== 1 || $lineItems->has_more){
-		throw new Exceptions\WebhookException('Incomplete Stripe line items.');
-	}
-	$isPatronsCircleProduct = $lineItems->data[0]->price?->product === STRIPE_PATRONS_CIRCLE_PRODUCT_ID;
-	if(!$isPatronsCircleProduct && $lineItems->data[0]->price?->product !== STRIPE_DONATION_PRODUCT_ID){
-		throw new Exceptions\WebhookException('Incomplete Stripe line items.');
-	}
-
 	$payment = Payment::FromStripeWebhook($paymentIntent, $checkoutSession, $customer);
 
 	try{
-		Db::Transaction(function() use ($payment, $checkoutSession, $isPatronsCircleProduct): void{
+		Db::Transaction(function() use ($payment, $checkoutSession): void{
 			// Clone the payment and its user so each attempt starts without rolled-back state.
 			$payment = clone $payment;
 			if($payment->User !== null){
@@ -122,7 +113,13 @@ try{
 				// A fresh transaction can see the competing user insert.
 				throw new Exceptions\DatabaseTransactionRetryException('Could not find the user after a conflicting user insert.', previous: $ex);
 			}
-			$payment->ProcessPatronsCircleBenefits(Enums\CycleType::Yearly, ($checkoutSession->metadata['is_anonymous'] ?? null) !== 'false', null, $isPatronsCircleProduct);
+
+			if($payment->Product === null || $payment->Product === Enums\ProductType::PatronsCircle){
+				$payment->ProcessPatronsCircleBenefits(Enums\CycleType::Yearly, ($checkoutSession->metadata['is_anonymous'] ?? null) !== 'false', null);
+			}
+			else{
+				$payment->SendAdminPurchaseEmail();
+			}
 		});
 	}
 	catch(Exceptions\PaymentExistsException){

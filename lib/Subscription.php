@@ -42,6 +42,22 @@ final class Subscription{
 		}
 	}
 
+	/** The Stripe Dashboard URL for this subscription, if available. */
+	public ?string $ProcessorUrl{
+		get{
+			if($this->Processor !== Enums\PaymentProcessorType::Stripe || $this->ProcessorSubscriptionId === null){
+				return null;
+			}
+
+			$path = 'subscriptions/';
+			if(SITE_STATUS === SITE_STATUS_DEV){
+				$path = 'test/' . $path;
+			}
+
+			return 'https://dashboard.stripe.com/' . $path . rawurlencode($this->ProcessorSubscriptionId);
+		}
+	}
+
 	/** Whether this subscription funds an active Patrons Circle membership. */
 	public bool $HasActivePatron{
 		get{
@@ -156,7 +172,7 @@ final class Subscription{
 	}
 
 	/**
-	 * Fill this subscription from a Stripe subscriptionobject.
+	 * Fill this subscription from a Stripe subscription.
 	 *
 	 * @throws Exceptions\SubscriptionInvalidException If the `Subscription` is invalid.
 	 */
@@ -168,12 +184,15 @@ final class Subscription{
 		}
 
 		$price = $stripeSubscription->items->data[0]->price;
+
+		if($price->product === STRIPE_NEWSLETTER_PLACEMENT_PRODUCT_ID){
+			throw new Exceptions\SubscriptionInvalidException('Stripe subscription has an unsupported product.');
+		}
+
 		if($price->currency !== 'usd' || $price->unit_amount === null || $price->unit_amount <= 0 || $stripeSubscription->items->data[0]->quantity !== 1 || $price->recurring === null || $price->recurring->interval_count !== 1 || !in_array($price->recurring->interval, ['month', 'year'], true)){
 			throw new Exceptions\SubscriptionInvalidException('Stripe subscription has an unsupported recurring price.');
 		}
-		if(!is_string($price->product) || !in_array($price->product, [STRIPE_DONATION_PRODUCT_ID, STRIPE_PATRONS_CIRCLE_PRODUCT_ID], true)){
-			throw new Exceptions\SubscriptionInvalidException('Stripe subscription has an unsupported product.');
-		}
+
 		try{
 			$object->CreatedAt = new DateTimeImmutable('@' . $stripeSubscription->created);
 			$object->Processor = Enums\PaymentProcessorType::Stripe;

@@ -34,7 +34,12 @@ if(sizeof($parameters) != 0){
 Db::Query('set session slow_query_log = 0');
 
 // First, email yearly Patrons who signed up via Stripe and whose renewals are due 2 weeks from now.
-$upcomingRenewalSubscriptions = Db::Query('select * from Subscriptions where Processor = ? and CycleType = ? and NextPaymentAt is not null and date(NextPaymentAt) = date(utc_timestamp() + interval 2 week) and EndedAt is null', [Enums\PaymentProcessorType::Stripe, Enums\CycleType::Yearly], Subscription::class);
+$upcomingRenewalSubscriptions = Db::Query('
+	select s.* from Subscriptions s
+	where s.Processor = ? and s.CycleType = ? and date(s.NextPaymentAt) = date(utc_timestamp() + interval 2 week) and s.EndedAt is null
+	and exists (select * from Patrons where SubscriptionId = s.SubscriptionId and EndedAt is null)
+	and exists (select * from Payments where SubscriptionId = s.SubscriptionId and Product = ?)
+', [Enums\PaymentProcessorType::Stripe, Enums\CycleType::Yearly, Enums\ProductType::PatronsCircle], Subscription::class);
 
 $ebooksThisYear = null;
 
@@ -75,7 +80,7 @@ $expiredPatrons = Db::Query('
 				where renewal.SubscriptionId = s.SubscriptionId and renewal.RefundedAt is null
 				and (
 					(s.Processor = ? and renewal.CreatedAt > utc_timestamp() - interval (case when renewal.IsDonorAdvisedFund = true then 75 else 45 end) day)
-					or (s.Processor = ? and (
+					or (s.Processor = ? and renewal.Product = ? and (
 						(s.CycleType = ? and utc_timestamp() < renewal.CreatedAt + interval 1 month + interval 15 day)
 						or (s.CycleType = ? and utc_timestamp() < renewal.CreatedAt + interval 1 year + interval 15 day)
 					))
@@ -83,7 +88,7 @@ $expiredPatrons = Db::Query('
 			)
 		))
 	)
-', [Enums\PaymentProcessorType::FracturedAtlas, Enums\PaymentProcessorType::Stripe, Enums\CycleType::Monthly, Enums\CycleType::Yearly], Patron::class);
+', [Enums\PaymentProcessorType::FracturedAtlas, Enums\PaymentProcessorType::Stripe, Enums\ProductType::PatronsCircle, Enums\CycleType::Monthly, Enums\CycleType::Yearly], Patron::class);
 
 if(sizeof($expiredPatrons) > 0){
 	$ebooksThisYear ??= Ebook::GetEbookCreatedAfterCount(new DateTimeImmutable('-1 year'));

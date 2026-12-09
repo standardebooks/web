@@ -104,14 +104,14 @@ class Patron{
 			)
 			and (
 				(s.Processor = ? and p.CreatedAt > ? - interval (case when p.IsDonorAdvisedFund = true then 75 else 45 end) day)
-				or (s.Processor = ? and (
+				or (s.Processor = ? and p.Product = ? and (
 					(s.CycleType = ? and ? < p.CreatedAt + interval 1 month + interval 15 day)
 					or (s.CycleType = ? and ? < p.CreatedAt + interval 1 year + interval 15 day)
 				))
 			)
 			order by p.CreatedAt desc, p.PaymentId desc
 			limit 1
-		', [$this->UserId, Enums\PaymentProcessorType::Stripe, $stripeSubscriptionId, Enums\PaymentProcessorType::FracturedAtlas, PATRONS_CIRCLE_MONTHLY_COST, Enums\PaymentProcessorType::FracturedAtlas, NOW, Enums\PaymentProcessorType::Stripe, Enums\CycleType::Monthly, NOW, Enums\CycleType::Yearly, NOW], Subscription::class)[0] ?? null;
+			', [$this->UserId, Enums\PaymentProcessorType::Stripe, $stripeSubscriptionId, Enums\PaymentProcessorType::FracturedAtlas, PATRONS_CIRCLE_MONTHLY_COST, Enums\PaymentProcessorType::FracturedAtlas, NOW, Enums\PaymentProcessorType::Stripe, Enums\ProductType::PatronsCircle, Enums\CycleType::Monthly, NOW, Enums\CycleType::Yearly, NOW], Subscription::class)[0] ?? null;
 
 		if($subscription === null){
 			return false;

@@ -19,6 +19,7 @@ final class Payment{
 	public ?float $Fee = null;
 	/** Mostly for reconciling Fractured Atlas transactions since we don't get a unifying subscription ID for them. */
 	public bool $IsRecurring;
+	public ?Enums\ProductType $Product = null;
 	/** Whether Fractured Atlas metadata suggests this payment came through a donor advised fund. */
 	public bool $IsDonorAdvisedFund = false;
 	public bool $IsMatchingDonation = false;
@@ -132,12 +133,61 @@ final class Payment{
 	}
 
 	/**
-	 * Fill this payment from a successful Stripe `PaymentIntent` and its donation source.
+	 * Fill this payment from a successful Stripe `PaymentIntent` and its source.
 	 *
 	 * @throws Exceptions\PaymentInvalidException If `Payment` is invalid.
+	 * @throws Exceptions\UnsupportedStripeInvoiceException If a standalone invoice does not bill a single supported product.
+	 * @throws Exceptions\WebhookException If a Checkout session has incomplete line items, an unsupported product, or invalid donation metadata.
+	 * @throws \Stripe\Exception\ApiErrorException If Stripe cannot retrieve additional invoice lines.
 	 */
-	public static function FromStripeWebhook(\Stripe\PaymentIntent $paymentIntent, \Stripe\Checkout\Session|\Stripe\Subscription $checkoutSession, ?\Stripe\Customer $customer = null): Payment{
+	public static function FromStripeWebhook(\Stripe\PaymentIntent $paymentIntent, \Stripe\Checkout\Session|\Stripe\Invoice|\Stripe\Subscription $source, ?\Stripe\Customer $customer = null): Payment{
 		$payment = new Payment();
+
+		$stripeProductId = null;
+		if($source instanceof \Stripe\Checkout\Session){
+			$lineItems = $source->line_items;
+			if($lineItems === null || sizeof($lineItems->data) !== 1 || $lineItems->has_more){
+				throw new Exceptions\WebhookException('Incomplete Stripe line items.');
+			}
+			$stripeProductId = $lineItems->data[0]->price?->product;
+		}
+		elseif($source instanceof \Stripe\Subscription && sizeof($source->items->data) === 1){
+			$stripeProductId = $source->items->data[0]->price->product;
+		}
+		elseif($source instanceof \Stripe\Invoice){
+			// Use one product for the entire payment when every positive line bills that product.
+			foreach($source->lines->autoPagingIterator() as $line){
+				if($line->amount <= 0){
+					continue;
+				}
+
+				$lineProductId = $line->pricing->price_details->product ?? null;
+				if(!in_array($lineProductId, [STRIPE_NEWSLETTER_PLACEMENT_PRODUCT_ID, STRIPE_CORPORATE_SPONSORSHIP_PRODUCT_ID], true) || ($stripeProductId !== null && $stripeProductId !== $lineProductId)){
+					$stripeProductId = null;
+					break;
+				}
+
+				$stripeProductId = $lineProductId;
+			}
+
+			if($stripeProductId === null){
+				throw new Exceptions\UnsupportedStripeInvoiceException();
+			}
+		}
+
+		if(is_string($stripeProductId)){
+			$payment->Product = Enums\ProductType::FromStripeProductId($stripeProductId);
+		}
+
+		if($source instanceof \Stripe\Checkout\Session && ($payment->Product === null || $payment->Product === Enums\ProductType::PatronsCircle)){
+			if($payment->Product === null && $stripeProductId !== STRIPE_DONATION_PRODUCT_ID){
+				throw new Exceptions\WebhookException('Unsupported Stripe Checkout product.');
+			}
+
+			if(($source->metadata['frequency'] ?? null) !== 'once'){
+				throw new Exceptions\WebhookException('Invalid Stripe Checkout donation metadata.');
+			}
+		}
 
 		$charge = $paymentIntent->latest_charge;
 		if($paymentIntent->status !== 'succeeded'){
@@ -170,23 +220,26 @@ final class Payment{
 		$payment->Fee = $charge->balance_transaction instanceof \Stripe\BalanceTransaction ? $charge->balance_transaction->fee / 100 : null;
 
 		$email = null;
-		// Prefer the masthead name stored on the session or subscription.
+		// Prefer the masthead name stored in Stripe metadata.
 		/** @var ?string $name */
-		$name = $checkoutSession->metadata['name'] ?? null;
+		$name = $source->metadata['name'] ?? null;
 
-		if($checkoutSession instanceof \Stripe\Checkout\Session){
-			$payment->IsRecurring = false;
-			$email = trim($checkoutSession->customer_details->email ?? '');
+		$payment->IsRecurring = $source instanceof \Stripe\Subscription;
+		if($source instanceof \Stripe\Checkout\Session){
+			$email = trim($source->customer_details->email ?? '');
 		}
-		else{
-			$payment->IsRecurring = true;
+		elseif($source instanceof \Stripe\Invoice){
+			$email = trim($source->customer_email ?? '');
 		}
 
 		// Fall back to Stripe's name when no masthead name was supplied.
 		if(trim($name ?? '') === ''){
 			$name = $customer?->name;
-			if($checkoutSession instanceof \Stripe\Checkout\Session){
-				$name = $checkoutSession->customer_details->name ?? null;
+			if($source instanceof \Stripe\Checkout\Session){
+				$name = $source->customer_details->name ?? null;
+			}
+			elseif($source instanceof \Stripe\Invoice){
+				$name = $source->customer_name ?? $name;
 			}
 		}
 		$name = trim($name ?? '');
@@ -356,7 +409,7 @@ final class Payment{
 
 			try{
 				$this->PaymentId = Db::QueryInt('
-					insert into Payments (UserId, SubscriptionId, CreatedAt, Processor, TransactionId, Amount, Fee, IsRecurring, IsMatchingDonation, RefundedAt, IsRecordedExternally, IsDonorAdvisedFund)
+					insert into Payments (UserId, SubscriptionId, CreatedAt, Processor, TransactionId, Amount, Fee, IsRecurring, IsMatchingDonation, RefundedAt, IsRecordedExternally, IsDonorAdvisedFund, Product)
 					values(?,
 					       ?,
 					       ?,
@@ -368,9 +421,10 @@ final class Payment{
 					       ?,
 					       ?,
 					       ?,
+				       ?,
 					       ?)
 					returning PaymentId
-				', [$this->UserId, $this->SubscriptionId, $this->CreatedAt, $this->Processor, $this->TransactionId, $this->Amount, $this->Fee, $this->IsRecurring, $this->IsMatchingDonation, $this->RefundedAt, $this->IsRecordedExternally, $this->IsDonorAdvisedFund]);
+			', [$this->UserId, $this->SubscriptionId, $this->CreatedAt, $this->Processor, $this->TransactionId, $this->Amount, $this->Fee, $this->IsRecurring, $this->IsMatchingDonation, $this->RefundedAt, $this->IsRecordedExternally, $this->IsDonorAdvisedFund, $this->Product]);
 			}
 			catch(Exceptions\DuplicateDatabaseKeyException){
 				throw new Exceptions\PaymentExistsException();
@@ -424,10 +478,41 @@ final class Payment{
 			}
 		});
 
-		if(!$this->IsRecurring && !$this->IsMatchingDonation){
-			// Add any one-time payments to any active `DonationCounter`s.
+		if($this->Processor === Enums\PaymentProcessorType::FracturedAtlas && !$this->IsRecurring && !$this->IsMatchingDonation){
+			// Count one-time Fractured Atlas payments toward any active donation campaigns.
 			DonationCounter::AddCountToIsActive();
 		}
+	}
+
+	/**
+	 * Queue an accounting notice for a newsletter placement or a new corporate sponsorship.
+	 */
+	public function SendAdminPurchaseEmail(): void{
+		if($this->Product === Enums\ProductType::NewsletterPlacement){
+			$subject = 'New newsletter placement';
+		}
+		elseif($this->Product === Enums\ProductType::CorporateSponsorship){
+			$subject = 'New one-time corporate sponsorship';
+			if($this->IsRecurring){
+				// Use a locking read so a concurrent renewal cannot mistake its payment for the first one.
+				if($this->SubscriptionId === null || Db::QueryInt('select PaymentId from Payments where SubscriptionId = ? and PaymentId != ? limit 1 for update', [$this->SubscriptionId, $this->PaymentId]) !== 0){
+					return;
+				}
+				$subject = 'New recurring corporate sponsorship';
+			}
+		}
+		else{
+			return;
+		}
+
+		$em = new QueuedEmailMessage();
+		$em->To = ACCOUNTING_EMAIL_ADDRESS;
+		$em->From = ADMIN_EMAIL_ADDRESS;
+		$em->FromName = ACCOUNTING_FROM_NAME;
+		$em->Subject = $subject;
+		$em->BodyHtml = Template::EmailAdminNewPurchase(payment: $this);
+		$em->BodyText = Template::EmailAdminNewPurchaseText(payment: $this);
+		$em->Send();
 	}
 
 	/**
@@ -453,8 +538,14 @@ final class Payment{
 			$product = 'Recurring Donation';
 		}
 
+		if($this->Product === Enums\ProductType::CorporateSponsorship){
+			$product = 'Standard Ebooks Corporate Sponsorship';
+		}
+		elseif($this->Product === Enums\ProductType::NewsletterPlacement){
+			$product = 'Newsletter Placement';
+		}
 		// Include ended memberships so historical payments and refunds retain their product label.
-		if(Db::QueryBool('select exists(select * from Patrons where SubscriptionId = ? or QualifyingPaymentId = ?)', [$this->SubscriptionId, $this->PaymentId])){
+		elseif($this->Product === Enums\ProductType::PatronsCircle && Db::QueryBool('select exists(select * from Patrons where SubscriptionId = ? or QualifyingPaymentId = ?)', [$this->SubscriptionId, $this->PaymentId])){
 			$product = 'Patrons Circle Membership';
 		}
 
@@ -497,7 +588,7 @@ final class Payment{
 	 * @throws Exceptions\PatronInvalidException If an eligible payment would create an invalid patron.
 	 * @throws Exceptions\UserNotFoundException If the `User` no longer exists.
 	 */
-	public function ProcessPatronsCircleBenefits(Enums\CycleType $cycleType, bool $isAnonymous, ?string $alternateName, bool $isPatronsCircleProduct = false): void{
+	public function ProcessPatronsCircleBenefits(Enums\CycleType $cycleType, bool $isAnonymous, ?string $alternateName): void{
 		$alternateName = trim($alternateName ?? '');
 		$alternateName = $alternateName === '' ? null : $alternateName;
 		$isEligible = false;
@@ -512,7 +603,7 @@ final class Payment{
 
 		switch($this->Processor){
 			case Enums\PaymentProcessorType::Stripe:
-				$isEligible = $isPatronsCircleProduct;
+				$isEligible = $this->Product === Enums\ProductType::PatronsCircle;
 				break;
 
 			case Enums\PaymentProcessorType::FracturedAtlas:
@@ -555,7 +646,7 @@ final class Payment{
 			if($isPatron && $this->IsRecurring){
 				$patron = Db::Query('select * from Patrons where UserId = ? and EndedAt is null order by PatronId desc limit 1', [$this->UserId], Patron::class)[0] ?? null;
 				// Stripe webhooks compare the configured product IDs before supplying a membership payment.
-				$patron?->ReconcileFunding($this->Processor === Enums\PaymentProcessorType::Stripe && $isPatronsCircleProduct ? $this : null);
+				$patron?->ReconcileFunding($this->Processor === Enums\PaymentProcessorType::Stripe && $this->Product === Enums\ProductType::PatronsCircle ? $this : null);
 			}
 		}
 

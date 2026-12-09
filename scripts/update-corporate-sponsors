@@ -1,0 +1,79 @@
+#!/usr/bin/php
+<?
+require_once(__DIR__ . '/../lib/Core.php');
+
+use function Safe\getopt;
+
+/**
+ * Print the command-line help for the corporate sponsorship expiry job.
+ */
+function Usage(): void{
+	Cli::PrintHelp(
+		usage: '[command]update-corporate-sponsors[/]',
+		description: 'End corporate sponsorship subscriptions whose paid term and 15-day grace period have elapsed.',
+	);
+}
+
+if(!isset($argc, $argv)){
+	Cli::ExitWithError('Command-line arguments are unavailable.');
+}
+
+$restIndex = 0;
+$options = getopt('h', ['help'], $restIndex);
+$restIndex ??= $argc;
+
+if(isset($options['h']) || isset($options['help']) || sizeof(array_slice($argv, $restIndex)) !== 0){
+	Usage();
+}
+
+// Identify Stripe subscriptions by their recorded corporate sponsorship payments.
+$subscriptions = Db::Query('
+	select s.* from Subscriptions s
+	where s.Processor = ? and s.EndedAt is null
+	and exists (
+		select * from Payments p
+		where p.SubscriptionId = s.SubscriptionId and p.Processor = ? and p.Product = ? and p.IsRecurring = true
+	)
+', [Enums\PaymentProcessorType::Stripe, Enums\PaymentProcessorType::Stripe, Enums\ProductType::CorporateSponsorship], Subscription::class);
+
+foreach($subscriptions as $subscription){
+	Db::Transaction(function() use ($subscription): void{
+		// Take the same user lock as payment creation before checking for a renewal.
+		$user = Db::Query('select * from Users where UserId = ? for update', [$subscription->UserId], User::class)[0] ?? null;
+
+		Db::Query('
+			update Subscriptions s
+			set s.EndedAt = utc_timestamp(), s.NextPaymentAt = null
+			where s.SubscriptionId = ? and s.EndedAt is null
+			and not exists (
+				select * from Payments p
+				where p.SubscriptionId = s.SubscriptionId and p.Processor = ? and p.Product = ?
+				and p.IsRecurring = true and p.RefundedAt is null and p.Amount > 0
+				and (
+					(s.CycleType = ? and utc_timestamp() < p.CreatedAt + interval 1 month + interval 15 day)
+					or (s.CycleType = ? and utc_timestamp() < p.CreatedAt + interval 1 year + interval 15 day)
+				)
+			)
+		', [$subscription->SubscriptionId, Enums\PaymentProcessorType::Stripe, Enums\ProductType::CorporateSponsorship, Enums\CycleType::Monthly, Enums\CycleType::Yearly]);
+
+		if(Db::$LastQueryAffectedRowCount === 0){
+			return;
+		}
+
+		// Keep the owner ID available in the email if the user record has been removed.
+		if($user === null){
+			$user = new User();
+			$user->UserId = $subscription->UserId;
+		}
+		$subscription->User = $user;
+
+		// Queue the administrator email in the same transaction as the expiry.
+		$em = new QueuedEmailMessage();
+		$em->To = ADMIN_EMAIL_ADDRESS;
+		$em->From = ADMIN_EMAIL_ADDRESS;
+		$em->Subject = 'Corporate sponsorship ended';
+		$em->BodyHtml = Template::EmailAdminCorporateSponsorshipExpired(subscription: $subscription);
+		$em->BodyText = Template::EmailAdminCorporateSponsorshipExpiredText(subscription: $subscription);
+		$em->Send();
+	});
+}
