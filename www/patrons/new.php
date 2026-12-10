@@ -23,6 +23,7 @@ try{
 	$exception = Http::$Request->Session->Get('patron/create/exception', Exceptions\AppException::class);
 	$payment = Http::$Request->Session->Get('patron/create/payment', Payment::class) ?? new Payment();
 	$patron = Http::$Request->Session->Get('patron/create/patron', Patron::class) ?? new Patron();
+	$useExistingPayment = Http::$Request->Session->Get('patron/create/payment-mode') === 'existing';
 
 	if($user->Patron !== null && $user->Patron->EndedAt === null){
 		$exception = new Exceptions\PatronExistsException();
@@ -71,14 +72,30 @@ catch(Exceptions\PermissionsInvalidException){
 			<form method="<?= Enums\HttpMethod::Post->value ?>" action="<?= $user->Url ?>/patrons" autocomplete="off">
 				<fieldset>
 					<legend>Payment</legend>
+					<label>
+						<input type="radio" name="payment-mode" value="existing" required="required"<? if($useExistingPayment){ ?> checked="checked"<? } ?> />
+						<span>Use an existing payment</span>
+					</label>
+					<label>
+						<input type="radio" name="payment-mode" value="new" required="required"<? if(!$useExistingPayment){ ?> checked="checked"<? } ?> />
+						<span>Create a new payment</span>
+					</label>
+				</fieldset>
+				<fieldset class="payment-fields existing-payment-fields">
+					<label class="icon id">
+						<span>Transaction ID</span>
+						<input type="text" name="existing-payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
+					</label>
+				</fieldset>
+				<fieldset class="payment-fields new-payment-fields">
 					<label class="icon year">
 						<span>Created</span>
 						<span>UTC time.</span>
-						<input type="datetime-local" name="payment-created-at" required="required" value="<?= isset($payment->CreatedAt) ? $payment->CreatedAt->setTimezone(new DateTimeZone('UTC'))->format(Enums\DateTimeFormat::HtmlMinute->value) : '' ?>" />
+						<input type="datetime-local" name="payment-created-at" value="<?= isset($payment->CreatedAt) ? $payment->CreatedAt->setTimezone(new DateTimeZone('UTC'))->format(Enums\DateTimeFormat::HtmlMinute->value) : '' ?>" />
 					</label>
 					<label class="icon bank">
 						<span>Processor</span>
-						<select name="payment-processor" required="required">
+						<select name="payment-processor">
 							<? foreach(Enums\PaymentProcessorType::cases() as $processor){ ?>
 								<option value="<?= $processor->value ?>"<? if($payment->Processor == $processor){ ?> selected="selected"<? } ?>><?= Formatter::EscapeHtml($processor->GetDisplayName()) ?></option>
 							<? } ?>
@@ -86,15 +103,15 @@ catch(Exceptions\PermissionsInvalidException){
 					</label>
 					<label class="icon id">
 						<span>Transaction ID</span>
-						<input type="text" name="payment-transaction-id" maxlength="80" required="required" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
+						<input type="text" name="payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
 					</label>
 					<label class="icon dollar">
 						<span>Amount</span>
-						<input type="text" class="money" name="payment-amount" inputmode="decimal" pattern="[0-9]+(?:\.[0-9]{1,2})?" required="required" value="<?= $payment->Amount ?? '0.00' ?>" />
+						<input type="text" class="money" name="payment-amount" inputmode="decimal" value="<?= $payment->Amount ?? '0.00' ?>" />
 					</label>
 					<label class="icon dollar">
 						<span>Fee</span>
-						<input type="text" class="money" name="payment-fee" inputmode="decimal" pattern="[0-9]+(?:\.[0-9]{1,2})?" required="required" value="<?= $payment->Fee ?? '0.00' ?>" />
+						<input type="text" class="money" name="payment-fee" inputmode="decimal" value="<?= $payment->Fee ?? '0.00' ?>" />
 					</label>
 					<label>
 						<input type="hidden" name="payment-is-recurring" value="false" />

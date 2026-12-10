@@ -87,9 +87,11 @@ final class Payment{
 	}
 
 	/**
+	 * Validate the payment fields and require a fee when requested.
+	 *
 	 * @throws Exceptions\PaymentInvalidException If `Payment` is invalid.
 	 */
-	public function Validate(): void{
+	public function Validate(bool $requireFee = false): void{
 		$error = new Exceptions\PaymentInvalidException();
 		$this->IsRecurring ??= false;
 
@@ -123,7 +125,10 @@ final class Payment{
 			$error->Add(new Exceptions\AppException('Enter a positive payment amount up to 999999.99, with at most two decimal places.'));
 		}
 
-		if($this->Fee !== null && (!is_finite($this->Fee) || $this->Fee < 0 || $this->Fee > 999999.99 || round($this->Fee, 2) !== $this->Fee || (isset($this->Amount) && $this->Fee > $this->Amount))){
+		if($requireFee && $this->Fee === null){
+			$error->Add(new Exceptions\AppException('Enter a payment fee, or enter 0 if there was no fee.'));
+		}
+		elseif($this->Fee !== null && (!is_finite($this->Fee) || $this->Fee < 0 || $this->Fee > 999999.99 || round($this->Fee, 2) !== $this->Fee || (isset($this->Amount) && $this->Fee > $this->Amount))){
 			$error->Add(new Exceptions\AppException('Enter a nonnegative fee no greater than the payment amount, with at most two decimal places.'));
 		}
 

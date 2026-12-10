@@ -19,20 +19,36 @@ try{
 		throw new Exceptions\PermissionsInvalidException();
 	}
 
+	$paymentMode = Http::$Request->Body->Get('payment-mode') ?? 'new';
 	$payment = new Payment();
-	$payment->FillFromRequestBody();
-	$payment->UserId = $user->UserId;
-	$payment->User = $user;
-
 	$patron = new Patron();
 	$patron->FillFromRequestBody();
 	$patron->UserId = $user->UserId;
 	$patron->User = $user;
 
-	$payment->Validate();
+	if($paymentMode === 'existing'){
+		$payment->TransactionId = Http::$Request->Body->Get('existing-payment-transaction-id') ?? '';
+
+		if($payment->TransactionId === ''){
+			throw new Exceptions\FieldInvalidException('Enter a payment transaction ID.');
+		}
+
+		if(mb_strlen($payment->TransactionId) > 80){
+			throw new Exceptions\StringTooLongException('transaction ID');
+		}
+	}
+	elseif($paymentMode === 'new'){
+		$payment->FillFromRequestBody();
+		$payment->UserId = $user->UserId;
+		$payment->Validate(requireFee: true);
+	}
+	else{
+		throw new Exceptions\FieldInvalidException('Select a payment option.');
+	}
+
 	$patron->Validate();
 
-	Db::Transaction(function() use ($payment, $patron, $user): void{
+	Db::Transaction(function() use ($paymentMode, $payment, $patron, $user): void{
 		// Clone the submitted objects so each attempt starts without rolled-back state.
 		$payment = clone $payment;
 		$patron = clone $patron;
@@ -40,24 +56,29 @@ try{
 		$payment->User = $user;
 		$patron->User = $user;
 
-		$existingPayment = Db::Query('
-			select *
-			from Payments
-			where TransactionId = ?
-			for update
-		', [$payment->TransactionId], Payment::class)[0] ?? null;
+		// Serialize patron creation for this user before recording or assigning any payment.
+		Db::Query('select UserId from Users where UserId = ? for update', [$user->UserId]);
+		if(Db::QueryBool('select PatronId from Patrons where UserId = ? and EndedAt is null limit 1 for update', [$user->UserId])){
+			throw new Exceptions\PatronExistsException();
+		}
 
-		if($existingPayment !== null){
-			if($existingPayment->Processor !== $payment->Processor){
-				throw new Exceptions\PaymentExistsException();
+		if($paymentMode === 'existing'){
+			$payment = Db::Query('
+				select *
+				from Payments
+				where TransactionId = ?
+				for update
+			', [$payment->TransactionId], Payment::class)[0] ?? throw new Exceptions\PaymentNotFoundException('No payment was found with that transaction ID.');
+
+			if($payment->UserId !== null && $payment->UserId !== $user->UserId){
+				throw new Exceptions\FieldInvalidException('This payment belongs to another user.');
+			}
+			if($payment->RefundedAt !== null){
+				throw new Exceptions\FieldInvalidException('This payment has been refunded.');
 			}
 
-			$payment->PaymentId = $existingPayment->PaymentId;
-			$payment->SubscriptionId = $existingPayment->SubscriptionId;
-			$payment->RefundedAt = $existingPayment->RefundedAt;
-
-			if($payment->IsRecurring && $payment->Processor === Enums\PaymentProcessorType::FracturedAtlas){
-				// Reuse this user's active Fractured Atlas subscription, or create one from the submitted payment.
+			if($payment->IsRecurring && $payment->SubscriptionId === null && $payment->Processor === Enums\PaymentProcessorType::FracturedAtlas){
+				// A recorded Fractured Atlas payment can be recurring without a subscription when it was imported without a user.
 				$subscription = Db::Query('
 					select * from Subscriptions
 					where UserId = ? and Processor = ? and CycleType = ? and EndedAt is null
@@ -76,17 +97,13 @@ try{
 				}
 
 				$payment->SubscriptionId = $subscription->SubscriptionId;
-				$payment->Subscription = $subscription;
 			}
-			elseif(!$payment->IsRecurring){
-				$payment->SubscriptionId = null;
+			elseif($payment->IsRecurring && $payment->SubscriptionId !== null && !Db::QueryBool('select SubscriptionId from Subscriptions where SubscriptionId = ? and UserId = ?', [$payment->SubscriptionId, $user->UserId])){
+				throw new Exceptions\FieldInvalidException('This payment is linked to a subscription that does not belong to this user.');
 			}
 
-			// Update the anonymous payment with the form data instead of recording the donation twice.
-			Db::Query('
-				update Payments set UserId = ?, SubscriptionId = ?, CreatedAt = ?, Amount = ?, Fee = ?, IsRecurring = ?, IsMatchingDonation = ?
-				where PaymentId = ?
-			', [$payment->UserId, $payment->SubscriptionId, $payment->CreatedAt, $payment->Amount, $payment->Fee, $payment->IsRecurring, $payment->IsMatchingDonation, $payment->PaymentId]);
+			// Keep the recorded payment details and attach the payment to the patron's account.
+			Db::Query('update Payments set UserId = ?, SubscriptionId = ? where PaymentId = ?', [$user->UserId, $payment->SubscriptionId, $payment->PaymentId]);
 		}
 		else{
 			$payment->Create();
@@ -117,7 +134,8 @@ catch(Exceptions\LoginRequiredException){
 catch(Exceptions\PermissionsInvalidException){
 	Template::ExitWithCode(Enums\HttpCode::Forbidden);
 }
-catch(Exceptions\PaymentExistsException | Exceptions\ValidationException $ex){
+catch(Exceptions\FieldInvalidException | Exceptions\PatronExistsException | Exceptions\PaymentExistsException | Exceptions\PaymentNotFoundException | Exceptions\StringTooLongException | Exceptions\ValidationException $ex){
+	$_SESSION['patron/create/payment-mode'] = $paymentMode;
 	$_SESSION['patron/create/payment'] = $payment;
 	$_SESSION['patron/create/patron'] = $patron;
 	$_SESSION['patron/create/exception'] = $ex;
