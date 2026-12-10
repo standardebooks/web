@@ -24,7 +24,7 @@ try{
 	$payment = Http::$Request->Session->Get('patron/create/payment', Payment::class) ?? new Payment();
 	$patron = Http::$Request->Session->Get('patron/create/patron', Patron::class) ?? new Patron();
 
-	if($user->Patron !== null){
+	if($user->Patron !== null && $user->Patron->EndedAt === null){
 		$exception = new Exceptions\PatronExistsException();
 		http_response_code(Enums\HttpCode::UnprocessableContent->value);
 	}
