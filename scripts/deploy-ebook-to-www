@@ -509,14 +509,19 @@ do
 done
 
 queuedTasks=false
-if which tsp > /dev/null; then
-	if tsp | grep --quiet --extended-regexp "^[0-9]+\s+queued"; then
+if [[ "${PUEUE_GROUP:-}" == "ebook-deploy" ]] && { ${feeds} || ${bulkDownloads}; }; then
+	# Ask Pueue for at most one queued job ID and check that the group exists.
+	queueStatus=$(pueue --color never status --group ebook-deploy "columns=id status=queued first 1") || ExitWithError "Couldn't read the ebook deployment queue."
+	if [[ "${queueStatus}" != 'Group "ebook-deploy" '* ]]; then
+		ExitWithError "Couldn't read the ebook deployment queue."
+	fi
+	if grep --quiet --extended-regexp "^[[:blank:]]*[0-9]+[[:blank:]]*$" <<< "${queueStatus}"; then
 		queuedTasks=true
 	fi
 fi
 
 if ${feeds}; then
-	# Build the various feeds catalog, but only if we don't have more items in the `tsp` build queue.
+	# Build feeds after the last deployment in the queue.
 	if ! ${queuedTasks}; then
 		if ${verbose}; then
 			printf "Building feeds ..."
@@ -535,7 +540,7 @@ if ${feeds}; then
 fi
 
 if ${bulkDownloads}; then
-	# Build the various feeds catalog, but only if we don't have more items in the `tsp` build queue.
+	# Build bulk downloads after the last deployment in the queue.
 	if ! ${queuedTasks}; then
 		if ${verbose}; then
 			printf "Building bulk downloads ..."

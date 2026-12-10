@@ -1,0 +1,27 @@
+[Unit]
+Description=Standard Ebooks deployment queue
+After=mariadb.service manticore.service
+Wants=mariadb.service manticore.service
+RequiresMountsFor=/mnt/ebooks /mnt/bulk_downloads
+StartLimitIntervalSec=60
+StartLimitBurst=4
+
+[Service]
+Type=exec
+User=se-vcs-bot
+WorkingDirectory=/standardebooks.org/web
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env pueued
+# Wait for Pueue to restore its state before starting the deployment group.
+ExecStartPost=/bin/bash -ec 'until pueue status --json > /dev/null 2>&1; do sleep 0.2; done'
+ExecStartPost=-/usr/bin/env pueue group add ebook-deploy
+ExecStartPost=/usr/bin/env pueue parallel --group ebook-deploy 1
+ExecStartPost=/usr/bin/env pueue start --group ebook-deploy
+KillMode=mixed
+Restart=always
+RestartSec=5s
+TimeoutStartSec=60s
+TimeoutStopSec=45s
+
+[Install]
+WantedBy=multi-user.target
