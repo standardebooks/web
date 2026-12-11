@@ -310,8 +310,24 @@ do
 	fi
 
 	if ${build}; then
-		# Calculate the size of the repo.
-		repoSize=$(du --summarize --block-size=1 -- "${repoDir}") || ExitWithError "Couldn't determine ebook repository size."
+		# Treat recent quarantine directories as possible active pushes and wait up to five minutes.
+		objectDir=$(git rev-parse --git-path objects) || ExitWithError "Couldn't locate the ebook repository's Git objects."
+		deadline=$((SECONDS + 300))
+		waiting=false
+		while (( SECONDS < deadline )); do
+			incomingObjectDir=$(find -H "${objectDir}" -ignore_readdir_race -mindepth 1 -maxdepth 1 -type d -name "tmp_objdir-incoming-*" -mmin -5 -print -quit) || ExitWithError "Couldn't check for incoming Git objects."
+			[[ -n "${incomingObjectDir}" ]] || break
+
+			if ! ${waiting}; then
+				printf "Waiting up to five minutes for incoming Git objects in %s ...\n" "${repoDir}" >&2
+				waiting=true
+			fi
+
+			sleep 2
+		done
+
+		# Ignore quarantine directories, which may be stale or belong to a push still in progress.
+		repoSize=$(du --summarize --block-size=1 --exclude="tmp_objdir-incoming-*" -- "${repoDir}") || ExitWithError "Couldn't determine ebook repository size."
 		read -r repoSize _ <<< "${repoSize}"
 		if [ "$(git rev-parse --is-bare-repository)" = "true" ]; then
 			checkoutSize=$(git ls-tree --long -r HEAD) || ExitWithError "Couldn't determine ebook checkout size."
@@ -331,7 +347,8 @@ do
 			printf "Building ebook ..."
 		fi
 
-		git clone --quiet "${repoDir}" "${workDir}"
+		# Use Git's transport to avoid traversing quarantine directories during cloning.
+		git clone --quiet --no-local "${repoDir}" "${workDir}"
 
 		mkdir --parents "${workDir}/downloads"
 
