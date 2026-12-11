@@ -11,54 +11,56 @@
 		</aside>
 		<details id="toc">
 			<summary>Table of Contents</summary>
-			<ol>
-				<li><p><a href="#splitting-files">Splitting files</a></p></li>
+			<div>
 				<ol>
-					<li><p><a href="#splitting-files-check-your-titles">Check your titles</a></p></li>
-					<li><p><a href="#splitting-files-add-markers">Add markers</a></p></li>
-					<li><p><a href="#splitting-files-make-a-template-file">Make a template file</a></p></li>
-					<li><p><a href="#splitting-files-use-commands-and-positional-arguments">Use commands and positional arguments</a></p></li>
-					<li><p><a href="#splitting-files-remove-unwanted-files">Remove unwanted files</a></p></li>
+					<li><p><a href="#splitting-files">Splitting files</a></p></li>
+					<ol>
+						<li><p><a href="#splitting-files-check-your-titles">Check your titles</a></p></li>
+						<li><p><a href="#splitting-files-add-markers">Add markers</a></p></li>
+						<li><p><a href="#splitting-files-make-a-template-file">Make a template file</a></p></li>
+						<li><p><a href="#splitting-files-use-commands-and-positional-arguments">Use commands and positional arguments</a></p></li>
+						<li><p><a href="#splitting-files-remove-unwanted-files">Remove unwanted files</a></p></li>
+					</ol>
+					<li><p><a href="#dramatis-personae">Dramatis personae</a></p></li>
+					<ol>
+						<li><p><a href="#dramatis-personae-semantics">Semantics</a></p></li>
+						<li><p><a href="#dramatis-personae-typography">Typography</a></p></li>
+						<li><p><a href="#dramatis-personae-descriptions">Descriptions</a></p></li>
+						<li><p><a href="#dramatis-personae-example">Example</a></p></li>
+					</ol>
+					<li><p><a href="#bodymatter-file-semantics">Bodymatter file semantics</a></p></li>
+					<ol>
+						<li><p><a href="#bodymatter-file-semantics-play-without-acts">Play without acts</a></p></li>
+						<li><p><a href="#bodymatter-file-semantics-acts-without-scenes">Acts without scenes</a></p></li>
+						<li><p><a href="#bodymatter-file-semantics-acts-with-scenes">Acts with scenes</a></p></li>
+						<li><p><a href="#bodymatter-file-semantics-play-in-a-collection">Play in a collection</a></p></li>
+					</ol>
+					<li><p><a href="#introductory-scene-descriptions">Introductory scene descriptions</a></p></li>
+					<li><p><a href="#personas">Personas</a></p></li>
+					<ol>
+						<li><p><a href="#personas-typography">Typography</a></p></li>
+						<li><p><a href="#personas-more-than-one">More than one</a></p></li>
+						<li><p><a href="#personas-abbreviations">Abbreviations</a></p></li>
+					</ol>
+					<li><p><a href="#dialog">Dialog</a></p></li>
+					<ol>
+						<li><p><a href="#dialog-multiple-paragraphs">Multiple paragraphs</a></p></li>
+						<li><p><a href="#dialog-prose-and-verse">Prose and verse</a></p></li>
+						<li><p><a href="#dialog-stichomythia">Stichomythia</a></p></li>
+						<li><p><a href="#dialog-ancient-greek-choral-sections">Ancient Greek choral sections</a></p></li>
+					</ol>
+					<li><p><a href="#stage-directions">Stage directions</a></p></li>
+					<ol>
+						<li><p><a href="#stage-directions-right-aligned-and-brackets">Right-aligned and brackets</a></p></li>
+						<li><p><a href="#stage-directions-interrupting-dialog">Interrupting dialog</a></p></li>
+						<li><p><a href="#stage-directions-attached-to-personas">Attached to personas</a></p></li>
+						<li><p><a href="#stage-directions-song">“Song.”</a></p></li>
+						<li><p><a href="#stage-directions-parentheses">Parentheses</a></p></li>
+						<li><p><a href="#stage-directions-multiple-paragraphs">Multiple paragraphs</a></p></li>
+						<li><p><a href="#stage-directions-a-stage-direction-for-a-stage-direction">A stage direction for a stage direction</a></p></li>
+					</ol>
 				</ol>
-				<li><p><a href="#dramatis-personae">Dramatis personae</a></p></li>
-				<ol>
-					<li><p><a href="#dramatis-personae-semantics">Semantics</a></p></li>
-					<li><p><a href="#dramatis-personae-typography">Typography</a></p></li>
-					<li><p><a href="#dramatis-personae-descriptions">Descriptions</a></p></li>
-					<li><p><a href="#dramatis-personae-example">Example</a></p></li>
-				</ol>
-				<li><p><a href="#bodymatter-file-semantics">Bodymatter file semantics</a></p></li>
-				<ol>
-					<li><p><a href="#bodymatter-file-semantics-play-without-acts">Play without acts</a></p></li>
-					<li><p><a href="#bodymatter-file-semantics-acts-without-scenes">Acts without scenes</a></p></li>
-					<li><p><a href="#bodymatter-file-semantics-acts-with-scenes">Acts with scenes</a></p></li>
-					<li><p><a href="#bodymatter-file-semantics-play-in-a-collection">Play in a collection</a></p></li>
-				</ol>
-				<li><p><a href="#introductory-scene-descriptions">Introductory scene descriptions</a></p></li>
-				<li><p><a href="#personas">Personas</a></p></li>
-				<ol>
-					<li><p><a href="#personas-typography">Typography</a></p></li>
-					<li><p><a href="#personas-more-than-one">More than one</a></p></li>
-					<li><p><a href="#personas-abbreviations">Abbreviations</a></p></li>
-				</ol>
-				<li><p><a href="#dialog">Dialog</a></p></li>
-				<ol>
-					<li><p><a href="#dialog-multiple-paragraphs">Multiple paragraphs</a></p></li>
-					<li><p><a href="#dialog-prose-and-verse">Prose and verse</a></p></li>
-					<li><p><a href="#dialog-stichomythia">Stichomythia</a></p></li>
-					<li><p><a href="#dialog-ancient-greek-choral-sections">Ancient Greek choral sections</a></p></li>
-				</ol>
-				<li><p><a href="#stage-directions">Stage directions</a></p></li>
-				<ol>
-					<li><p><a href="#stage-directions-right-aligned-and-brackets">Right-aligned and brackets</a></p></li>
-					<li><p><a href="#stage-directions-interrupting-dialog">Interrupting dialog</a></p></li>
-					<li><p><a href="#stage-directions-attached-to-personas">Attached to personas</a></p></li>
-					<li><p><a href="#stage-directions-song">“Song.”</a></p></li>
-					<li><p><a href="#stage-directions-parentheses">Parentheses</a></p></li>
-					<li><p><a href="#stage-directions-multiple-paragraphs">Multiple paragraphs</a></p></li>
-					<li><p><a href="#stage-directions-a-stage-direction-for-a-stage-direction">A stage direction for a stage direction</a></p></li>
-				</ol>
-			</ol>
+			</div>
 		</details>
 				<section id="splitting-files">
 					<h2>1. Splitting files<a class="heading-permalink" href="#splitting-files" aria-label="Permalink"></a></h2>

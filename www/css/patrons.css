@@ -4,40 +4,33 @@ form{
 	gap: 2rem;
 }
 
-label + label:has(input[name="payment-mode"]){
+fieldset + label:has(> input[name="payment-mode"]){
 	margin-top: 1rem;
 }
 
-.new-payment-fields{
+fieldset:where(#existing-payment-fields, #new-payment-fields){
+	display: flex;
+}
+
+#new-payment-fields{
 	flex-wrap: wrap;
 	gap: 2rem;
 	min-width: 0;
 }
 
-.new-payment-fields > label{
+#new-payment-fields > label{
 	width: calc((100% - 2rem) / 2);
 }
 
-fieldset + fieldset:not(.payment-fields){
+form > fieldset + fieldset{
 	display: flex;
 	gap: 2rem;
 	flex-direction: column;
 }
 
-.payment-fields{
-	display: none;
-	margin-left: 1rem;
-	margin-top: -.5rem;
-}
-
-form:has(input[name="payment-mode"][value="existing"]:checked) .existing-payment-fields,
-form:has(input[name="payment-mode"][value="new"]:checked) .new-payment-fields{
-	display: flex;
-}
-
-.existing-payment-fields > label,
-.new-payment-fields > label:has(input[name="payment-transaction-id"]),
-.new-payment-fields > label:has(input[type="checkbox"]){
+#existing-payment-fields > label,
+#new-payment-fields > label:has(input[name="payment-transaction-id"]),
+#new-payment-fields > label:has(input[type="checkbox"]){
 	width: 100%;
 }
 
@@ -50,18 +43,18 @@ label:has(input.money){
 }
 
 @media(max-width: 800px){
-	.new-payment-fields > label:has(input[name="payment-created-at"]),
-	.new-payment-fields > label:has(select[name="payment-processor"]){
+	#new-payment-fields > label:has(input[name="payment-created-at"]),
+	#new-payment-fields > label:has(select[name="payment-processor"]){
 		width: 100%;
 	}
 }
 
 @media(max-width: 500px){
-	.new-payment-fields{
+	#new-payment-fields{
 		flex-direction: column;
 	}
 
-	.new-payment-fields > label{
+	#new-payment-fields > label{
 		width: 100%;
 		max-width: none;
 	}

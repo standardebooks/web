@@ -11,35 +11,37 @@
 		</aside>
 		<details id="toc">
 			<summary>Table of Contents</summary>
-			<ol>
-				<li><p><a href="#splitting-files">Splitting files</a></p></li>
+			<div>
 				<ol>
-					<li><p><a href="#a-single-collections-file">A single collections file</a></p></li>
-					<li><p><a href="#multiple-files">Multiple files</a></p></li>
-				</ol>
-				<li><p><a href="#manual-transcription">Manual transcription</a></p></li>
-				<li><p><a href="#modernizing-poetic-works">Modernizing poetic works</a></p></li>
-				<ol>
-					<li><p><a href="#modernize-prose-frontmatter-and-backmatter">Modernize prose frontmatter and backmatter</a></p></li>
-					<li><p><a href="#modernize-poems-carefully">Modernize poems <i>carefully</i>!</a></p></li>
-					<li><p><a href="#modernization-exceptions">Modernization exceptions</a></p></li>
+					<li><p><a href="#splitting-files">Splitting files</a></p></li>
 					<ol>
-						<li><p><a href="#hyphenations-and-spacings">Hyphenations and spacings</a></p></li>
-						<li><p><a href="#mismatched-diacritics">Mismatched diacritics</a></p></li>
-						<li><p><a href="#unusual-pronunciations">Unusual pronunciations</a></p></li>
-						<li><p><a href="#eye-rhymes">Eye rhymes</a></p></li>
-						<li><p><a href="#uncommon-contractions">Uncommon contractions</a></p></li>
-						<li><p><a href="#archaisms">Archaisms</a></p></li>
+						<li><p><a href="#a-single-collections-file">A single collections file</a></p></li>
+						<li><p><a href="#multiple-files">Multiple files</a></p></li>
+					</ol>
+					<li><p><a href="#manual-transcription">Manual transcription</a></p></li>
+					<li><p><a href="#modernizing-poetic-works">Modernizing poetic works</a></p></li>
+					<ol>
+						<li><p><a href="#modernize-prose-frontmatter-and-backmatter">Modernize prose frontmatter and backmatter</a></p></li>
+						<li><p><a href="#modernize-poems-carefully">Modernize poems <i>carefully</i>!</a></p></li>
+						<li><p><a href="#modernization-exceptions">Modernization exceptions</a></p></li>
+						<ol>
+							<li><p><a href="#hyphenations-and-spacings">Hyphenations and spacings</a></p></li>
+							<li><p><a href="#mismatched-diacritics">Mismatched diacritics</a></p></li>
+							<li><p><a href="#unusual-pronunciations">Unusual pronunciations</a></p></li>
+							<li><p><a href="#eye-rhymes">Eye rhymes</a></p></li>
+							<li><p><a href="#uncommon-contractions">Uncommon contractions</a></p></li>
+							<li><p><a href="#archaisms">Archaisms</a></p></li>
+						</ol>
+					</ol>
+					<li><p><a href="#unusual-formatting">Unusual formatting</a></p></li>
+					<ol>
+						<li><p><a href="#numbered-stanzas">Numbered stanzas</a></p></li>
+						<li><p><a href="#verse-paragraphs">Verse paragraphs</a></p></li>
+						<li><p><a href="#caesuras">Caesuras</a></p></li>
+						<li><p><a href="#dropped-lines">Dropped lines</a></p></li>
 					</ol>
 				</ol>
-				<li><p><a href="#unusual-formatting">Unusual formatting</a></p></li>
-				<ol>
-					<li><p><a href="#numbered-stanzas">Numbered stanzas</a></p></li>
-					<li><p><a href="#verse-paragraphs">Verse paragraphs</a></p></li>
-					<li><p><a href="#caesuras">Caesuras</a></p></li>
-					<li><p><a href="#dropped-lines">Dropped lines</a></p></li>
-				</ol>
-			</ol>
+			</div>
 		</details>
 				<section id="splitting-files">
 					<h2>1. Splitting files<a class="heading-permalink" href="#splitting-files" aria-label="Permalink"></a></h2>

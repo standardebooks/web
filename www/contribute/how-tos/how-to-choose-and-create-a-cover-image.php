@@ -11,82 +11,84 @@
 			</aside>
 			<details id="toc">
 				<summary>Table of Contents</summary>
-				<ol>
-					<li>
-						<p>
-							<a href="#before-you-begin">Before You Begin</a>
-						</p>
-					</li>
-					<li>
-						<p>
-							<a href="#where-to-find">Where to Find Public Domain Cover Art</a>
-						</p>
-					</li>
+				<div>
 					<ol>
 						<li>
 							<p>
-								<a href="#where-to-find-se-database">The Standard Ebooks cover art database</a>
+								<a href="#before-you-begin">Before You Begin</a>
 							</p>
 						</li>
 						<li>
 							<p>
-								<a href="#where-to-find-museums-with-cc0">Museums with CC0 Copyright Disclaimers</a>
+								<a href="#where-to-find">Where to Find Public Domain Cover Art</a>
+							</p>
+						</li>
+						<ol>
+							<li>
+								<p>
+									<a href="#where-to-find-se-database">The Standard Ebooks cover art database</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#where-to-find-museums-with-cc0">Museums with CC0 Copyright Disclaimers</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#where-to-find-published-art">Art Published in a Public Domain Book</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#where-to-find-faq">Copyright Clearance FAQ</a>
+								</p>
+							</li>
+						</ol>
+						<li>
+							<p>
+								<a href="#suitable">Choosing Suitable Art</a>
 							</p>
 						</li>
 						<li>
 							<p>
-								<a href="#where-to-find-published-art">Art Published in a Public Domain Book</a>
+								<a href="#approval">Getting Artwork Approved</a>
 							</p>
 						</li>
 						<li>
 							<p>
-								<a href="#where-to-find-faq">Copyright Clearance FAQ</a>
+								<a href="#resources">Resources</a>
+							</p>
+						</li>
+						<ol>
+							<li>
+								<p>
+									<a href="#resources-se-database">The Standard Ebooks cover art database</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#resources-cc0">Museums with CC0 Collections</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#resources-images">Sources for high definition image downloads</a>
+								</p>
+							</li>
+							<li>
+								<p>
+									<a href="#resources-pages">Sources for page proofs</a>
+								</p>
+							</li>
+						</ol>
+						<li>
+							<p>
+								<a href="#i-still-have-questions">I Still Have Questions</a>
 							</p>
 						</li>
 					</ol>
-					<li>
-						<p>
-							<a href="#suitable">Choosing Suitable Art</a>
-						</p>
-					</li>
-					<li>
-						<p>
-							<a href="#approval">Getting Artwork Approved</a>
-						</p>
-					</li>
-					<li>
-						<p>
-							<a href="#resources">Resources</a>
-						</p>
-					</li>
-					<ol>
-						<li>
-							<p>
-								<a href="#resources-se-database">The Standard Ebooks cover art database</a>
-							</p>
-						</li>
-						<li>
-							<p>
-								<a href="#resources-cc0">Museums with CC0 Collections</a>
-							</p>
-						</li>
-						<li>
-							<p>
-								<a href="#resources-images">Sources for high definition image downloads</a>
-							</p>
-						</li>
-						<li>
-							<p>
-								<a href="#resources-pages">Sources for page proofs</a>
-							</p>
-						</li>
-					</ol>
-					<li>
-						<p>
-							<a href="#i-still-have-questions">I Still Have Questions</a>
-						</p>
-					</li>
-				</ol>
+				</div>
 			</details>
 					<section id="before-you-begin">
 						<h2>1. Before you begin<a class="heading-permalink" href="#before-you-begin" aria-label="Permalink"></a></h2>

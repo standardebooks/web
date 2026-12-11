@@ -83,6 +83,7 @@ $stagedImageToken ??= null;
 	<? if($stagedImageToken !== null){ ?>
 		<details>
 			<summary>Upload a different image</summary>
+			<div>
 	<? } ?>
 		<label class="icon file-image">
 			<span>High-resolution image</span>
@@ -95,6 +96,7 @@ $stagedImageToken ??= null;
 			/>
 		</label>
 	<? if($stagedImageToken !== null){ ?>
+			</div>
 		</details>
 	<? } ?>
 </fieldset>

@@ -73,51 +73,51 @@ catch(Exceptions\PermissionsInvalidException){
 				<fieldset>
 					<legend>Payment</legend>
 					<label>
-						<input type="radio" name="payment-mode" value="existing" required="required"<? if($useExistingPayment){ ?> checked="checked"<? } ?> />
+						<input type="radio" name="payment-mode" value="existing" aria-controls="existing-payment-fields" required="required"<? if($useExistingPayment){ ?> checked="checked"<? } ?> />
 						<span>Use an existing payment</span>
 					</label>
+					<fieldset id="existing-payment-fields">
+						<label class="icon id">
+							<span>Transaction ID</span>
+							<input type="text" name="existing-payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
+						</label>
+					</fieldset>
 					<label>
-						<input type="radio" name="payment-mode" value="new" required="required"<? if(!$useExistingPayment){ ?> checked="checked"<? } ?> />
+						<input type="radio" name="payment-mode" value="new" aria-controls="new-payment-fields" required="required"<? if(!$useExistingPayment){ ?> checked="checked"<? } ?> />
 						<span>Create a new payment</span>
 					</label>
-				</fieldset>
-				<fieldset class="payment-fields existing-payment-fields">
-					<label class="icon id">
-						<span>Transaction ID</span>
-						<input type="text" name="existing-payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
-					</label>
-				</fieldset>
-				<fieldset class="payment-fields new-payment-fields">
-					<label class="icon year">
-						<span>Created</span>
-						<span>UTC time.</span>
-						<input type="datetime-local" name="payment-created-at" value="<?= isset($payment->CreatedAt) ? $payment->CreatedAt->setTimezone(new DateTimeZone('UTC'))->format(Enums\DateTimeFormat::HtmlMinute->value) : '' ?>" />
-					</label>
-					<label class="icon bank">
-						<span>Processor</span>
-						<select name="payment-processor">
-							<? foreach(Enums\PaymentProcessorType::cases() as $processor){ ?>
-								<option value="<?= $processor->value ?>"<? if($payment->Processor == $processor){ ?> selected="selected"<? } ?>><?= Formatter::EscapeHtml($processor->GetDisplayName()) ?></option>
-							<? } ?>
-						</select>
-					</label>
-					<label class="icon id">
-						<span>Transaction ID</span>
-						<input type="text" name="payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
-					</label>
-					<label class="icon dollar">
-						<span>Amount</span>
-						<input type="text" class="money" name="payment-amount" inputmode="decimal" value="<?= $payment->Amount ?? '0.00' ?>" />
-					</label>
-					<label class="icon dollar">
-						<span>Fee</span>
-						<input type="text" class="money" name="payment-fee" inputmode="decimal" value="<?= $payment->Fee ?? '0.00' ?>" />
-					</label>
-					<label>
-						<input type="hidden" name="payment-is-recurring" value="false" />
-						<input type="checkbox" name="payment-is-recurring" value="true"<? if($payment->IsRecurring ?? false){ ?> checked="checked"<? } ?> />
-						<span>Is recurring</span>
-					</label>
+					<fieldset id="new-payment-fields">
+						<label class="icon year">
+							<span>Created</span>
+							<span>UTC time.</span>
+							<input type="datetime-local" name="payment-created-at" value="<?= isset($payment->CreatedAt) ? $payment->CreatedAt->setTimezone(new DateTimeZone('UTC'))->format(Enums\DateTimeFormat::HtmlMinute->value) : '' ?>" />
+						</label>
+						<label class="icon bank">
+							<span>Processor</span>
+							<select name="payment-processor">
+								<? foreach(Enums\PaymentProcessorType::cases() as $processor){ ?>
+									<option value="<?= $processor->value ?>"<? if($payment->Processor == $processor){ ?> selected="selected"<? } ?>><?= Formatter::EscapeHtml($processor->GetDisplayName()) ?></option>
+								<? } ?>
+							</select>
+						</label>
+						<label class="icon id">
+							<span>Transaction ID</span>
+							<input type="text" name="payment-transaction-id" maxlength="80" value="<?= Formatter::EscapeHtml($payment->TransactionId ?? '') ?>" />
+						</label>
+						<label class="icon dollar">
+							<span>Amount</span>
+							<input type="text" class="money" name="payment-amount" inputmode="decimal" value="<?= $payment->Amount ?? '0.00' ?>" />
+						</label>
+						<label class="icon dollar">
+							<span>Fee</span>
+							<input type="text" class="money" name="payment-fee" inputmode="decimal" value="<?= $payment->Fee ?? '0.00' ?>" />
+						</label>
+						<label>
+							<input type="hidden" name="payment-is-recurring" value="false" />
+							<input type="checkbox" name="payment-is-recurring" value="true"<? if($payment->IsRecurring ?? false){ ?> checked="checked"<? } ?> />
+							<span>Is recurring</span>
+						</label>
+					</fieldset>
 				</fieldset>
 				<fieldset>
 					<legend>Patron</legend>

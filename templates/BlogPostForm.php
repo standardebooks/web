@@ -77,13 +77,13 @@ $stagedImageToken ??= null;
 		name="blog-post-ebook-identifiers"><?= $ebookIdentifiers ?></textarea>
 </label>
 <label>
-	<input type="checkbox" name="blog-has-hero-image" value="true"<? if($hasHeroImage){ ?> checked="checked"<? } ?> />Show hero image
+	<input type="checkbox" name="blog-has-hero-image" value="true" aria-controls="blog-hero-image-fields"<? if($hasHeroImage){ ?> checked="checked"<? } ?> />Show hero image
 </label>
-<fieldset class="grouped">
-	<legend>Hero image</legend>
+<fieldset id="blog-hero-image-fields">
 	<? if($stagedImageToken !== null){ ?>
 		<details>
 			<summary>Upload a different image</summary>
+			<div>
 	<? } ?>
 		<label class="icon file-image">
 			<span>Image file</span>
@@ -91,6 +91,7 @@ $stagedImageToken ??= null;
 			<input type="file" name="blog-post-hero-image" accept="<?= implode(',', [Enums\ImageMimeType::JPG->value, Enums\ImageMimeType::PNG->value, Enums\ImageMimeType::WEBP->value]) ?>" />
 		</label>
 	<? if($stagedImageToken !== null){ ?>
+			</div>
 		</details>
 	<? } ?>
 	<label>

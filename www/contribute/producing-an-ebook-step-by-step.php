@@ -18,35 +18,37 @@
 		</aside>
 		<details id="toc">
 			<summary>Table of Contents</summary>
-			<ol>
-				<li><p><a href="#set-up-the-standard-ebooks-toolset-and-make-sure-its-up-to-date">Set up the Standard Ebooks toolset and make sure it’s up-to-date</a></p></li>
-				<li><p><a href="#select-an-ebook-to-produce">Select an ebook to produce</a></p></li>
-				<li><p><a href="#locate-page-scans-of-your-book-online">Locate page scans of your book online</a></p></li>
-				<li><p><a href="#contact-the-mailing-list-to-pitch-your-production">Contact the mailing list to pitch your production</a></p></li>
-				<li><p><a href="#create-a-standard-ebooks-epub-skeleton">Create a Standard Ebooks epub skeleton</a></p></li>
-				<li><p><a href="#do-a-rough-cleanup-of-the-source-text-and-perform-the-first-commit">Do a rough cleanup of the source text and perform the first commit</a></p></li>
-				<li><p><a href="#split-the-source-text-at-logical-divisions">Split the source text at logical divisions</a></p></li>
-				<li><p><a href="#clean-up-the-source-text-and-perform-the-second-commit">Clean up the source text and perform the second commit</a></p></li>
-				<li><p><a href="#typogrify-the-source-text-and-perform-the-corresponding-commits">Typogrify the source text and perform the corresponding commit(s)</a></p></li>
-				<li><p><a href="#check-for-transcription-errors">Check for transcription errors</a></p></li>
-				<li><p><a href="#convert-footnotes-to-endnotes">Convert footnotes to endnotes</a></p></li>
-				<li><p><a href="#add-a-list-of-illustrations">Add a list of illustrations</a></p></li>
-				<li><p><a href="#convert-british-quotation-to-american-quotation">Convert British quotation to American quotation</a></p></li>
-				<li><p><a href="#add-semantics">Add semantics</a></p></li>
-				<li><p><a href="#modernize-spelling-and-hyphenation">Modernize spelling and hyphenation</a></p></li>
-				<li><p><a href="#check-for-consistent-diacritics">Check for consistent diacritics</a></p></li>
-				<li><p><a href="#check-for-consistent-dashes">Check for consistent dashes</a></p></li>
-				<li><p><a href="#set-title-elements">Set <code class="html"><span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span></code> elements</a></p></li>
-				<li><p><a href="#build-the-manifest-and-spine">Build the manifest and spine</a></p></li>
-				<li><p><a href="#build-the-table-of-contents">Build the table of contents</a></p></li>
-				<li><p><a href="#clean-and-lint">Clean and lint</a></p></li>
-				<li><p><a href="#build-and-proofread-proofread-proofread">Build and proofread, proofread, proofread!</a></p></li>
-				<li><p><a href="#create-the-cover-image">Create the cover image</a></p></li>
-				<li><p><a href="#complete-content-opf">Complete content.opf</a></p></li>
-				<li><p><a href="#complete-the-imprint-and-colophon">Complete the imprint and colophon</a></p></li>
-				<li><p><a href="#final-checks">Final checks</a></p></li>
-				<li><p><a href="#initial-publication">Initial publication</a></p></li>
-			</ol>
+			<div>
+				<ol>
+					<li><p><a href="#set-up-the-standard-ebooks-toolset-and-make-sure-its-up-to-date">Set up the Standard Ebooks toolset and make sure it’s up-to-date</a></p></li>
+					<li><p><a href="#select-an-ebook-to-produce">Select an ebook to produce</a></p></li>
+					<li><p><a href="#locate-page-scans-of-your-book-online">Locate page scans of your book online</a></p></li>
+					<li><p><a href="#contact-the-mailing-list-to-pitch-your-production">Contact the mailing list to pitch your production</a></p></li>
+					<li><p><a href="#create-a-standard-ebooks-epub-skeleton">Create a Standard Ebooks epub skeleton</a></p></li>
+					<li><p><a href="#do-a-rough-cleanup-of-the-source-text-and-perform-the-first-commit">Do a rough cleanup of the source text and perform the first commit</a></p></li>
+					<li><p><a href="#split-the-source-text-at-logical-divisions">Split the source text at logical divisions</a></p></li>
+					<li><p><a href="#clean-up-the-source-text-and-perform-the-second-commit">Clean up the source text and perform the second commit</a></p></li>
+					<li><p><a href="#typogrify-the-source-text-and-perform-the-corresponding-commits">Typogrify the source text and perform the corresponding commit(s)</a></p></li>
+					<li><p><a href="#check-for-transcription-errors">Check for transcription errors</a></p></li>
+					<li><p><a href="#convert-footnotes-to-endnotes">Convert footnotes to endnotes</a></p></li>
+					<li><p><a href="#add-a-list-of-illustrations">Add a list of illustrations</a></p></li>
+					<li><p><a href="#convert-british-quotation-to-american-quotation">Convert British quotation to American quotation</a></p></li>
+					<li><p><a href="#add-semantics">Add semantics</a></p></li>
+					<li><p><a href="#modernize-spelling-and-hyphenation">Modernize spelling and hyphenation</a></p></li>
+					<li><p><a href="#check-for-consistent-diacritics">Check for consistent diacritics</a></p></li>
+					<li><p><a href="#check-for-consistent-dashes">Check for consistent dashes</a></p></li>
+					<li><p><a href="#set-title-elements">Set <code class="html"><span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span></code> elements</a></p></li>
+					<li><p><a href="#build-the-manifest-and-spine">Build the manifest and spine</a></p></li>
+					<li><p><a href="#build-the-table-of-contents">Build the table of contents</a></p></li>
+					<li><p><a href="#clean-and-lint">Clean and lint</a></p></li>
+					<li><p><a href="#build-and-proofread-proofread-proofread">Build and proofread, proofread, proofread!</a></p></li>
+					<li><p><a href="#create-the-cover-image">Create the cover image</a></p></li>
+					<li><p><a href="#complete-content-opf">Complete content.opf</a></p></li>
+					<li><p><a href="#complete-the-imprint-and-colophon">Complete the imprint and colophon</a></p></li>
+					<li><p><a href="#final-checks">Final checks</a></p></li>
+					<li><p><a href="#initial-publication">Initial publication</a></p></li>
+				</ol>
+			</div>
 		</details>
 				<section id="set-up-the-standard-ebooks-toolset-and-make-sure-its-up-to-date">
 					<h2>1. Set up the Standard Ebooks toolset and make sure it’s up-to-date<a class="heading-permalink" href="#set-up-the-standard-ebooks-toolset-and-make-sure-its-up-to-date" aria-label="Permalink"></a></h2>

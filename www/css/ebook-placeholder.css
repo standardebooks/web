@@ -1,6 +1,7 @@
 .create-update-ebook-placeholder fieldset{
+	--controlled-fieldset-row-gap: 2rem;
 	display: grid;
-	gap: 2rem;
+	gap: var(--controlled-fieldset-row-gap);
 }
 
 .create-update-ebook-placeholder details + fieldset,
@@ -80,14 +81,9 @@ form div.footer{
 	text-align: right;
 }
 
-/* Hide the next fieldset unless the ebook-placeholder-is-wanted checkbox is checked. */
-.create-update-ebook-placeholder label.controls-following-fieldset + fieldset{
-	display: none;
+#ebook-placeholder-project-fields,
+#ebook-placeholder-wanted-fields{
 	grid-column: 1 / span 2;
-}
-
-.create-update-ebook-placeholder label.controls-following-fieldset:has(input[type="checkbox"]:checked) + fieldset{
-	display: grid;
 }
 
 article.ebook.ebook-placeholder > header{
@@ -127,7 +123,8 @@ article.ebook.ebook-placeholder .placeholder-details ul{
 	.create-update-ebook-placeholder fieldset label:has(input[name="ebook-placeholder-transcription-url"]),
 	.create-update-ebook-placeholder fieldset label:has(textarea[name="ebook-placeholder-notes"]),
 	.create-update-ebook-placeholder fieldset label:has(input[type="checkbox"]),
-	.create-update-ebook-placeholder label.controls-following-fieldset + fieldset{
+	#ebook-placeholder-project-fields,
+	#ebook-placeholder-wanted-fields{
 		grid-column: 1;
 	}
 }

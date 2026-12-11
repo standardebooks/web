@@ -228,7 +228,7 @@ form.create-update-artwork > fieldset > details summary{
 	font-weight: bold;
 }
 
-form.create-update-artwork > fieldset > details summary + label > span:first-child{
+form.create-update-artwork > fieldset > details > summary + :where(div) > label > span:first-child{
 	display: none;
 }
 

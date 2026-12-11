@@ -323,7 +323,9 @@ main p, main ul, main ol, main li, main blockquote{
 	margin-top: 1rem;
 }
 
-main p:first-child, main ul:first-child, main ol:first-child, main ul li:first-child, main ol li:first-child, main blockquote:first-child{
+main :is(p, ul, ol, blockquote):first-child:not(:where(details > summary + div > *)),
+main ul li:first-child,
+main ol li:first-child{
 	margin-top: 0;
 }
 
@@ -931,6 +933,7 @@ input[type="search"]:focus,
 input[type="file"]:focus,
 input[type="date"]:focus,
 input[type="datetime-local"]:focus,
+input:is([type="radio"], [type="checkbox"])[aria-controls]:has(+ fieldset):focus-visible,
 label:has(input[type="radio"]):focus-within,
 label:has(input[type="checkbox"]):focus-within,
 select:focus,
@@ -2919,21 +2922,103 @@ fieldset{
 	min-width: 0; /* Allow shrinking of fieldsets on narrow screens. */
 }
 
-label.controls-following-fieldset + fieldset{
+input:is([type="radio"], [type="checkbox"])[aria-controls]{
+	& + fieldset,
+	label:has(> &) + fieldset{
+		margin-left: 1rem;
+	}
+
+	&:not(:checked) + fieldset,
+	label:has(> &:not(:checked)) + fieldset{
+		display: none;
+	}
+
+	&:checked + fieldset,
+	label:has(> &:checked) + fieldset{
+		margin-top: calc(1rem - var(--controlled-fieldset-row-gap, 0px)); /* Include the parent layout's row gap in the spacing. */
+	}
+}
+
+fieldset[data-controlled-fieldset]{
 	display: none;
 }
 
-label.controls-following-fieldset:has(input[type="checkbox"]:checked) + fieldset{
-	display: block;
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete){
+	@media (prefers-reduced-motion: no-preference){
+		input:is([type="radio"], [type="checkbox"])[aria-controls] + fieldset,
+		label:has(> input:is([type="radio"], [type="checkbox"])[aria-controls]) + fieldset,
+		fieldset[data-controlled-fieldset]{
+			interpolate-size: allow-keywords;
+			block-size: 0;
+			min-block-size: 0;
+			clip-path: inset(0); /* Clip the fieldset's contents to its animated border box. */
+			transition: block-size .25s ease, margin-top .25s ease, display .25s allow-discrete;
+
+			& > legend:first-child{
+				float: inline-start; /* Let the legend collapse with the rest of the fieldset. */
+				inline-size: 100%;
+			}
+		}
+
+		input:is([type="radio"], [type="checkbox"])[aria-controls]{
+			& + fieldset,
+			label:has(> &) + fieldset{
+				margin-top: calc(0px - var(--controlled-fieldset-row-gap, 0px));
+			}
+
+			&:checked + fieldset,
+			label:has(> &:checked) + fieldset{
+				block-size: auto;
+			}
+
+			/* Wait for user interaction before animating a fieldset open. */
+			&:checked:is(:user-valid, :user-invalid) + fieldset,
+			label:has(> &:checked:is(:user-valid, :user-invalid)) + fieldset{
+				@starting-style{
+					block-size: 0;
+					margin-top: calc(0px - var(--controlled-fieldset-row-gap, 0px));
+				}
+			}
+		}
+
+		fieldset[data-controlled-fieldset]{
+			block-size: var(--controlled-fieldset-size, 0px);
+		}
+
+		form:has(input[aria-controls]:is(:user-valid, :user-invalid)) fieldset[data-controlled-fieldset]{
+			@starting-style{
+				block-size: 0;
+			}
+		}
+	}
 }
 
-label.controls-following-fieldset + fieldset,
-details summary ~ *{
+details > summary + :where(div) > *{
 	margin-left: 1rem;
 }
 
-fieldset label.controls-following-fieldset + fieldset{
-	margin-top: -.5rem;
+@supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete){
+	@media (prefers-reduced-motion: no-preference){
+		details:has(> summary + div)::details-content{
+			content-visibility: visible; /* Keep the wrapper available for both directions of the transition. */
+		}
+
+		details > summary + div{
+			display: flow-root;
+			interpolate-size: allow-keywords;
+			block-size: 0;
+			visibility: hidden;
+			overflow: clip;
+			transition: block-size .25s ease, visibility .25s, overflow .25s step-start allow-discrete;
+		}
+
+		details[open] > summary + div{
+			block-size: auto;
+			visibility: visible;
+			overflow: visible;
+			transition-timing-function: ease, ease, step-end;
+		}
+	}
 }
 
 fieldset p{
@@ -2997,7 +3082,7 @@ summary{
 	cursor: pointer;
 }
 
-summary + fieldset{
+details > summary + :where(div) > fieldset:where(:first-child){
 	margin-top: 1rem;
 }
 

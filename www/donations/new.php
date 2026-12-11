@@ -74,21 +74,21 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 				<legend class="question">What kind of donation would you like to make?</legend>
 				<? if(!$joinPatronsCircle){ ?>
 					<label>
-						<input type="radio" name="frequency" value="once" required="required"<? if($selectedFrequency === 'once'){ ?> checked="checked"<? } ?>/>
+						<input type="radio" name="frequency" value="once" aria-controls="donation-membership-once donation-amount-once" required="required"<? if($selectedFrequency === 'once'){ ?> checked="checked"<? } ?>/>
 						<span>Make a one-time donation</span>
 					</label>
 				<? } ?>
 				<label>
-					<input type="radio" name="frequency" value="month" required="required"<? if($selectedFrequency === 'month'){ ?> checked="checked"<? } ?>/>
+					<input type="radio" name="frequency" value="month" aria-controls="donation-membership-recurring donation-amount-month-join<? if(!$joinPatronsCircle){ ?> donation-amount-month-donate<? } ?>" required="required"<? if($selectedFrequency === 'month'){ ?> checked="checked"<? } ?>/>
 					<span>Start a monthly donation</span>
 				</label>
 				<label>
-					<input type="radio" name="frequency" value="year"<? if($selectedFrequency === 'year'){ ?> checked="checked"<? } ?>/>
+					<input type="radio" name="frequency" value="year" aria-controls="donation-membership-recurring donation-amount-year-join<? if(!$joinPatronsCircle){ ?> donation-amount-year-donate<? } ?>"<? if($selectedFrequency === 'year'){ ?> checked="checked"<? } ?>/>
 					<span>Start a yearly donation<span class="yearly-savings"> — <i class="highlighted">Same impact for <?= Formatter::FormatCurrency($yearlySavings, true) ?> less than a monthly donation!</i></span></span>
 				</label>
 			</fieldset>
 			<? if(!$joinPatronsCircle){ ?>
-				<fieldset class="membership-once">
+				<fieldset id="donation-membership-once" data-controlled-fieldset="">
 					<legend class="question">Would you like to join the Patrons Circle?</legend>
 					<p>Connect your ereader to our <a href="/feeds" target="_blank">library of over <?= number_format($ebookCount) ?> ebooks</a>, access <a href="/bulk-downloads" target="_blank">bulk downloads</a> of our entire library, <a href="/polls" target="_blank">vote on future ebooks</a>, and <a href="/about#patrons-circle" target="_blank">get listed as a patron of the literate arts</a> by joining the Patrons Circle. To join, start a monthly donation of $<?= number_format(STRIPE_DONATION_AMOUNTS['month']['join'][0]) ?>/month or more or a yearly donation of $<?= number_format(STRIPE_DONATION_AMOUNTS['year']['join'][0]) ?>/year or more.</p>
 					<label>
@@ -101,23 +101,23 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 					</label>
 				</fieldset>
 			<? } ?>
-			<fieldset class="membership-recurring">
+			<fieldset id="donation-membership-recurring" data-controlled-fieldset="">
 				<legend class="question"><? if($joinPatronsCircle){ ?>Patrons Circle options<? }else{ ?>Would you like to join the Patrons Circle?<? } ?></legend>
 				<p>Connect your ereader to our <a href="/feeds" target="_blank">library of over <?= number_format($ebookCount) ?> ebooks</a>, access <a href="/bulk-downloads" target="_blank">bulk downloads</a> of our entire library, <a href="/polls" target="_blank">vote on future ebooks</a>, and <a href="/about#patrons-circle" target="_blank">get listed as a patron of the literate arts</a> by joining the Patrons Circle. To join, start a monthly donation of $<?= number_format(STRIPE_DONATION_AMOUNTS['month']['join'][0]) ?>/month or more or a yearly donation of $<?= number_format(STRIPE_DONATION_AMOUNTS['year']['join'][0]) ?>/year or more.</p>
 				<? if($joinPatronsCircle){ ?>
 					<input type="hidden" name="membership" value="join"/>
 				<? }else{ ?>
 					<label>
-						<input type="radio" name="membership" value="join" required="required"<? if($selectedMembership === 'join'){ ?> checked="checked"<? } ?> />
+						<input type="radio" name="membership" value="join" aria-controls="donation-membership-listing donation-amount-month-join donation-amount-year-join" required="required"<? if($selectedMembership === 'join'){ ?> checked="checked"<? } ?> />
 						<span>Yes, join the Patrons Circle!</span>
 					</label>
 				<? } ?>
-				<fieldset class="membership-listing">
+				<fieldset id="donation-membership-listing">
 					<label>
-						<input type="checkbox" name="list-name" value="yes"<? if($form->Get('list-name') === 'yes'){ ?> checked="checked"<? } ?> />
+						<input type="checkbox" name="list-name" value="yes" aria-controls="donation-masthead-name"<? if($form->Get('list-name') === 'yes'){ ?> checked="checked"<? } ?> />
 						<span>List my name publicly as a patron of the literate arts on the <a href="/about#patrons-circle" target="_blank">masthead</a></span>
 					</label>
-					<fieldset class="masthead-name">
+					<fieldset id="donation-masthead-name">
 						<label class="icon user">
 							<span>Your name</span>
 							<input type="text" name="name" maxlength="80" autocomplete="name" value="<?= Formatter::EscapeHtml($name) ?>"/>
@@ -126,14 +126,14 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 				</fieldset>
 				<? if(!$joinPatronsCircle){ ?>
 					<label>
-						<input type="radio" name="membership" value="donate" required="required"<? if($selectedMembership === 'donate'){ ?> checked="checked"<? } ?>/>
+						<input type="radio" name="membership" value="donate" aria-controls="donation-amount-month-donate donation-amount-year-donate" required="required"<? if($selectedMembership === 'donate'){ ?> checked="checked"<? } ?>/>
 						<span>No, just start a recurring donation</span>
 					</label>
 				<? } ?>
 			</fieldset>
-			<fieldset class="amount-options">
+			<fieldset>
 				<? if(!$joinPatronsCircle){ ?>
-					<fieldset class="amount-choice" data-frequency="once">
+					<fieldset id="donation-amount-once" data-controlled-fieldset="">
 						<legend class="question">Donation amount</legend>
 						<? foreach(STRIPE_ONE_TIME_DONATION_AMOUNTS as $amount){ ?>
 							<label>
@@ -157,7 +157,7 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 							$defaultAmount = $amounts[1];
 						}
 						$selectedAmount = $form->Get('amount-' . $frequency . '-' . $membership, 'int') ?? $defaultAmount; ?>
-						<fieldset class="amount-choice" data-frequency="<?= $frequency ?>" data-membership="<?= $membership ?>">
+						<fieldset id="donation-amount-<?= $frequency ?>-<?= $membership ?>" data-controlled-fieldset="">
 							<legend class="question">Amount per <?= $frequency ?></legend>
 							<? foreach($amounts as $amount){ ?>
 								<label>

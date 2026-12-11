@@ -31,60 +31,48 @@ form.donation-form fieldset p{
 	border: none;
 }
 
-form.donation-form .amount-choice,
-form.donation-form .yearly-savings,
-form.donation-form .membership-once,
-form.donation-form .membership-recurring,
-form.donation-form .masthead-name,
-form.donation-form .membership-listing{
+form.donation-form .yearly-savings{
 	display: none;
 }
 
-form.donation-form .custom-amount,
-form.donation-form .masthead-name,
-form.donation-form .membership-listing{
+#donation-membership-listing,
+#donation-masthead-name{
+	margin-left: 0;
 	padding-left: 1.25rem;
+}
+
+#donation-membership-recurring > input[type="hidden"][name="membership"] + #donation-membership-listing{
 	margin-top: 1rem;
-}
-
-form.donation-form .membership-listing:has(input[name="list-name"]:checked) .masthead-name{
-	display: block;
-}
-
-form.donation-form .custom-amount.icon::before{
-	left: 2.25rem;
-}
-
-form.donation-form .membership-recurring:has(> input[type="hidden"][name="membership"][value="join"]) > .membership-listing{
 	padding-left: 0;
 }
 
-form.donation-form label:has(input[type="radio"]):has(+ .custom-amount){
-	margin-bottom: 0;
-}
-
-form.donation-form .custom-amount:not(:has(input[type="checkbox"])){
-	font-style: italic;
-	font-weight: normal;
-	margin-top: 0;
-}
-
-form.donation-form .membership-once p,
-form.donation-form .membership-recurring p{
+#donation-membership-once p,
+#donation-membership-recurring p{
 	font-style: italic;
 }
 
-form.donation-form:has(input[name="frequency"][value="once"]:checked) .membership-once,
-form.donation-form:has(input[name="frequency"][value="month"]:checked) .membership-recurring,
-form.donation-form:has(input[name="frequency"][value="year"]:checked) .membership-recurring,
-form.donation-form:has(input[name="frequency"][value="once"]:checked) .amount-choice[data-frequency="once"],
-form.donation-form:has(input[name="frequency"][value="month"]:checked):has(input[name="membership"][value="donate"]:checked) .amount-choice[data-frequency="month"][data-membership="donate"],
-form.donation-form:has(input[name="frequency"][value="month"]:checked):has(input[name="membership"][value="join"]:is(:checked, [type="hidden"])) .amount-choice[data-frequency="month"][data-membership="join"],
-form.donation-form:has(input[name="frequency"][value="year"]:checked):has(input[name="membership"][value="donate"]:checked) .amount-choice[data-frequency="year"][data-membership="donate"],
-form.donation-form:has(input[name="frequency"][value="year"]:checked):has(input[name="membership"][value="join"]:is(:checked, [type="hidden"])) .amount-choice[data-frequency="year"][data-membership="join"],
-form.donation-form .membership-recurring:has(> input[type="hidden"][name="membership"][value="join"]) > .membership-listing,
-form.donation-form .membership-recurring:has(> label > input[name="membership"][value="join"]:checked) > .membership-listing{
+form.donation-form:has(input[name="frequency"][value="once"]:checked) :is(#donation-membership-once, #donation-amount-once),
+form.donation-form:has(input[name="frequency"]:is([value="month"], [value="year"]):checked) #donation-membership-recurring,
+form.donation-form:has(input[name="frequency"][value="month"]:checked):has(input[name="membership"][value="donate"]:checked) #donation-amount-month-donate,
+form.donation-form:has(input[name="frequency"][value="month"]:checked):has(input[name="membership"][value="join"]:is(:checked, [type="hidden"])) #donation-amount-month-join,
+form.donation-form:has(input[name="frequency"][value="year"]:checked):has(input[name="membership"][value="donate"]:checked) #donation-amount-year-donate,
+form.donation-form:has(input[name="frequency"][value="year"]:checked):has(input[name="membership"][value="join"]:is(:checked, [type="hidden"])) #donation-amount-year-join{
 	display: block;
+	--controlled-fieldset-size: auto;
+}
+
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete){
+	@media (prefers-reduced-motion: no-preference){
+		/* Keep the original spacing below the floated legend. */
+		form.donation-form fieldset[data-controlled-fieldset] > legend{
+			margin-bottom: 1rem;
+		}
+
+		form.donation-form fieldset[data-controlled-fieldset] > legend + *{
+			clear: inline-start;
+			margin-top: 0;
+		}
+	}
 }
 
 form.donation-form:has(input[name="membership"][value="join"]:is(:checked, [type="hidden"])) .yearly-savings{

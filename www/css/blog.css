@@ -53,9 +53,10 @@ section.blog{
 }
 
 .blog-post-form{
+	--controlled-fieldset-row-gap: 2rem;
 	display: flex;
 	flex-direction: column;
-	gap: 2rem;
+	gap: var(--controlled-fieldset-row-gap);
 }
 
 .blog-post-form textarea{
@@ -63,8 +64,12 @@ section.blog{
 	min-height: 32ex;
 }
 
-label:has(input[name="blog-has-hero-image"]:not(:checked)) + fieldset{
-	display: none;
+#blog-hero-image-fields > label{
+	display: block;
+}
+
+#blog-hero-image-fields > label + label{
+	margin-top: 2rem;
 }
 
 .footer{

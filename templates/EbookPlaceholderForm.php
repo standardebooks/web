@@ -34,49 +34,51 @@ $collectionMembershipFieldCount = max(3, sizeof($ebook->CollectionMemberships));
 </fieldset>
 <details<? if( (isset($ebook->Authors) && sizeof($ebook->Authors) > 1) || (isset($ebook->Translators) && sizeof($ebook->Translators) > 0) ){ ?> open="open"<? } ?>>
 	<summary>Additional contributors</summary>
-	<fieldset>
-		<label class="icon user">
-			<span>Second author</span>
-			<input
-				type="text"
-				name="author-name-2"
-				list="author-names"
-				value="<? if(isset($ebook->Authors) && sizeof($ebook->Authors) > 1){ ?><?= Formatter::EscapeHtml($ebook->Authors[1]->Name) ?><? } ?>"
-			/>
-		</label>
-		<label class="icon user">
-			<span>Third author</span>
-			<input
-				type="text"
-				name="author-name-3"
-				list="author-names"
-				value="<? if(isset($ebook->Authors) && sizeof($ebook->Authors) > 2){ ?><?= Formatter::EscapeHtml($ebook->Authors[2]->Name) ?><? } ?>"
-			/>
-		</label>
-		<label class="icon language">
-			<span>Translator</span>
-			<datalist id="translator-names">
-				<? foreach(Contributor::GetAllNamesByMarcRole(Enums\MarcRole::Translator) as $translator){ ?>
-					<option value="<?= Formatter::EscapeHtml($translator->Name) ?>"><?= Formatter::EscapeHtml($translator->Name) ?></option>
-				<? } ?>
-			</datalist>
-			<input
-				type="text"
-				name="translator-name-1"
-				list="translator-names"
-				value="<? if(isset($ebook->Translators) && sizeof($ebook->Translators) > 0){ ?><?= Formatter::EscapeHtml($ebook->Translators[0]->Name) ?><? } ?>"
-			/>
-		</label>
-		<label class="icon language">
-			<span>Second translator</span>
-			<input
-				type="text"
-				name="translator-name-2"
-				list="translator-names"
-				value="<? if(isset($ebook->Translators) && sizeof($ebook->Translators) > 1){ ?><?= Formatter::EscapeHtml($ebook->Translators[1]->Name) ?><? } ?>"
-			/>
-		</label>
-	</fieldset>
+	<div>
+		<fieldset>
+			<label class="icon user">
+				<span>Second author</span>
+				<input
+					type="text"
+					name="author-name-2"
+					list="author-names"
+					value="<? if(isset($ebook->Authors) && sizeof($ebook->Authors) > 1){ ?><?= Formatter::EscapeHtml($ebook->Authors[1]->Name) ?><? } ?>"
+				/>
+			</label>
+			<label class="icon user">
+				<span>Third author</span>
+				<input
+					type="text"
+					name="author-name-3"
+					list="author-names"
+					value="<? if(isset($ebook->Authors) && sizeof($ebook->Authors) > 2){ ?><?= Formatter::EscapeHtml($ebook->Authors[2]->Name) ?><? } ?>"
+				/>
+			</label>
+			<label class="icon language">
+				<span>Translator</span>
+				<datalist id="translator-names">
+					<? foreach(Contributor::GetAllNamesByMarcRole(Enums\MarcRole::Translator) as $translator){ ?>
+						<option value="<?= Formatter::EscapeHtml($translator->Name) ?>"><?= Formatter::EscapeHtml($translator->Name) ?></option>
+					<? } ?>
+				</datalist>
+				<input
+					type="text"
+					name="translator-name-1"
+					list="translator-names"
+					value="<? if(isset($ebook->Translators) && sizeof($ebook->Translators) > 0){ ?><?= Formatter::EscapeHtml($ebook->Translators[0]->Name) ?><? } ?>"
+				/>
+			</label>
+			<label class="icon language">
+				<span>Second translator</span>
+				<input
+					type="text"
+					name="translator-name-2"
+					list="translator-names"
+					value="<? if(isset($ebook->Translators) && sizeof($ebook->Translators) > 1){ ?><?= Formatter::EscapeHtml($ebook->Translators[1]->Name) ?><? } ?>"
+				/>
+			</label>
+		</fieldset>
+	</div>
 </details>
 <fieldset>
 	<legend>Ebook metadata</legend>
@@ -102,42 +104,46 @@ $collectionMembershipFieldCount = max(3, sizeof($ebook->CollectionMemberships));
 
 <details<? if(sizeof($ebook->CollectionMemberships) > 1){ ?> open="open"<? } ?>>
 	<summary>Additional collections</summary>
-	<? for($collectionMembershipNumber = 2; $collectionMembershipNumber <= $collectionMembershipFieldCount; $collectionMembershipNumber++){ ?>
-		<?= Template::CollectionMembershipFieldset(index: $collectionMembershipNumber, collectionMembership: $ebook->CollectionMemberships[$collectionMembershipNumber - 1] ?? null) ?>
-	<? } ?>
-	<? if(sizeof($ebook->CollectionMemberships) > 2){ ?>
-		<?= Template::CollectionMembershipFieldset(index: sizeof($ebook->CollectionMemberships) + 1, collectionMembership: null) ?>
-	<? } ?>
+	<div>
+		<? for($collectionMembershipNumber = 2; $collectionMembershipNumber <= $collectionMembershipFieldCount; $collectionMembershipNumber++){ ?>
+			<?= Template::CollectionMembershipFieldset(index: $collectionMembershipNumber, collectionMembership: $ebook->CollectionMemberships[$collectionMembershipNumber - 1] ?? null) ?>
+		<? } ?>
+		<? if(sizeof($ebook->CollectionMemberships) > 2){ ?>
+			<?= Template::CollectionMembershipFieldset(index: sizeof($ebook->CollectionMemberships) + 1, collectionMembership: null) ?>
+		<? } ?>
+	</div>
 </details>
 <? if(!$isEditForm && $showProjectForm){ ?>
 	<fieldset>
 		<legend>Project</legend>
-		<label class="controls-following-fieldset">
+		<label>
 			<span>In progress</span>
 			<input type="hidden" name="ebook-placeholder-is-in-progress" value="false" />
 			<input
 				type="checkbox"
 				name="ebook-placeholder-is-in-progress"
+				aria-controls="ebook-placeholder-project-fields"
 				<? if($ebook->EbookPlaceholder?->IsInProgress){ ?>checked="checked"<? } ?>
 			/>
 		</label>
-		<fieldset class="project-form">
+		<fieldset id="ebook-placeholder-project-fields" class="project-form">
 			<?= Template::ProjectForm(project: $ebook->ProjectInProgress ?? new Project(), areFieldsRequired: false) ?>
 		</fieldset>
 	</fieldset>
 <? } ?>
 <fieldset>
 	<legend>Wanted list</legend>
-	<label class="controls-following-fieldset">
+	<label>
 		<span>On the wanted list</span>
 		<input type="hidden" name="ebook-placeholder-is-wanted" value="false" />
 		<input
 			type="checkbox"
 			name="ebook-placeholder-is-wanted"
+			aria-controls="ebook-placeholder-wanted-fields"
 			<? if($ebook->EbookPlaceholder?->IsWanted){ ?>checked="checked"<? } ?>
 		/>
 	</label>
-	<fieldset>
+	<fieldset id="ebook-placeholder-wanted-fields">
 		<label>
 			<span>A Patron requested this book</span>
 			<input type="hidden" name="ebook-is-patron-selection" value="false" />
