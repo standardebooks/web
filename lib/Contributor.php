@@ -227,10 +227,12 @@ class Contributor{
 	/**
 	 * Create the contributor, or update matching shared metadata when matching is enabled.
 	 *
+	 * @param bool $matchByNameAfterUrls Whether to try both identity URLs before falling back to an exact name match.
+	 *
 	 * @throws Exceptions\ContributorInvalidException If the contributor's shared metadata is invalid.
 	 * @throws Exceptions\ContributorExistsException If another contributor already has the same NACOAF URL.
 	 */
-	public function Create(bool $copyFromExistingName = false, bool $matchExisting = true): void{
+	public function Create(bool $copyFromExistingName = false, bool $matchExisting = true, bool $matchByNameAfterUrls = false): void{
 		if($copyFromExistingName){
 			try{
 				// This is useful when adding new placeholders for authors who already exist with detailed metadata.
@@ -250,9 +252,18 @@ class Contributor{
 
 		$this->Validate();
 		$alternateNames = $this->AlternateNames;
-		Db::Transaction(function() use ($alternateNames, $matchExisting): void{
+		Db::Transaction(function() use ($alternateNames, $matchExisting, $matchByNameAfterUrls): void{
 			$contributorId = 0;
-			if($matchExisting){
+			if($matchExisting && $matchByNameAfterUrls){
+				$contributorId = Db::QueryInt('
+					select ContributorId
+					from Contributors
+					where NacoafUrl = ? or WikipediaUrl = ? or (Name = ? and binary Name = binary ?)
+					order by coalesce(NacoafUrl = ?, 0) desc, coalesce(WikipediaUrl = ?, 0) desc, ContributorId
+					limit 1 for update
+				', [$this->NacoafUrl, $this->WikipediaUrl, $this->Name, $this->Name, $this->NacoafUrl, $this->WikipediaUrl]);
+			}
+			elseif($matchExisting){
 				// Match the strongest available identity without merging distinct people who share a name.
 				$condition = 'NacoafUrl is null and WikipediaUrl is null and Name = ?';
 				$identity = $this->Name;
@@ -273,6 +284,16 @@ class Contributor{
 			try{
 				if($contributorId == 0){
 					$contributorId = Db::QueryInt('insert into Contributors (Name, UrlName, SortName, WikipediaUrl, MetadataXmlFragment, NacoafUrl, IsPdContributor, DeathYear, IsDeathYearCirca, IsDeathYearResearched) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning ContributorId', array_merge($parameters, [$this->IsPdContributor, $this->DeathYear, $this->IsDeathYearCirca, $this->IsDeathYearResearched]));
+				}
+				elseif($matchByNameAfterUrls){
+					// Keep existing metadata when the ebook does not supply it.
+					$parameters[] = $contributorId;
+					Db::Query('
+						update Contributors
+						set Name = ?, UrlName = ?, SortName = coalesce(?, SortName), WikipediaUrl = coalesce(?, WikipediaUrl),
+							MetadataXmlFragment = coalesce(?, MetadataXmlFragment), NacoafUrl = coalesce(?, NacoafUrl)
+						where ContributorId = ?
+					', $parameters);
 				}
 				else{
 					$parameters[] = $contributorId;

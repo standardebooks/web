@@ -99,9 +99,9 @@ class Artist extends Contributor{
 	 * @throws Exceptions\ContributorInvalidException If the artist's metadata is invalid.
 	 * @throws Exceptions\ContributorExistsException If the artist has a conflicting NACOAF URL.
 	 */
-	public function Create(bool $copyFromExistingName = false, bool $matchExisting = true): void{
+	public function Create(bool $copyFromExistingName = false, bool $matchExisting = true, bool $matchByNameAfterUrls = false): void{
 		$this->ValidateDeathYear();
-		parent::Create($copyFromExistingName, $matchExisting);
+		parent::Create($copyFromExistingName, $matchExisting, $matchByNameAfterUrls);
 	}
 
 	/**

@@ -2354,8 +2354,8 @@ final class Ebook{
 	private function AddContributors(): void{
 		foreach($this->AllContributors as $sortOrder => $contributor){
 			$contributor->SortOrder = $sortOrder;
-			$getExistingContributorDate = $this->IsPlaceholder();
-			$contributor->Create($getExistingContributorDate);
+			$isPlaceholder = $this->IsPlaceholder();
+			$contributor->Create(copyFromExistingName: $isPlaceholder, matchByNameAfterUrls: !$isPlaceholder && !$contributor->IsPdContributor);
 			$contributor->LinkToEbook($this->EbookId);
 		}
 	}
