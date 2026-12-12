@@ -34,7 +34,7 @@ if($feedType == Enums\FeedFormatType::Atom){
 		</picture>
 		<ul class="message error">
 			<li>
-				<p>Make a donation to <a href="/donate#patrons-circle">join the Patrons Circle</a> and get access our ebook feeds.</p>
+				<p>Make a donation to <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> and get access our ebook feeds.</p>
 			</li>
 		</ul>
 		<?= Template::FeedHowTo() ?>

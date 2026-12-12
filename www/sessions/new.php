@@ -48,7 +48,7 @@ elseif($isCreated){
 		<? } else{ ?>
 			<?= Template::Error(exception: $exception) ?>
 			<p>Enter your email address to receive a login link via email. Once you’re logged in, your Patrons Circle benefits (like <a href="/polls">voting in our occasional polls</a> and access to our <a href="/bulk-downloads">bulk ebook downloads</a> and <a href="/feeds">ebook feeds</a>) will be available to you.</p>
-			<p>Anyone can <a href="/donate#patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature.</p>
+			<p>Anyone can <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature.</p>
 			<p><strong>Important:</strong> If you made a donation via Fractured Atlas, you must have selected either “List my name publicly” or “Don’t list publicly, but reveal to project” on the donation form; otherwise, your email address isn’t shared with us, and we can’t include you in our login system.</p>
 			<form method="<?= Enums\HttpMethod::Post->value ?>" action="/sessions" class="single-row">
 				<input type="hidden" name="redirect" value="<?= Formatter::EscapeHtml($redirect) ?>" />

@@ -21,7 +21,7 @@ $collections = Collection::GetAllByMissingEntries();
 		<section id="add-a-book-to-this-list">
 			<h2>Add a book to this list<a class="heading-permalink" href="#add-a-book-to-this-list" aria-label="Permalink"></a></h2>
 			<p><a href="/donate#patrons-circle">Patrons Circle members</a> may submit ebooks for inclusion on this list.</p>
-			<p>Patrons Circle members <a href="/polls">periodically vote on a selection from this list</a> to pick one ebook for immediate production. You can <a href="/donate#patrons-circle">join the Patrons Circle</a> to have a voice in the future of the Standard Ebooks catalog.</p>
+			<p>Patrons Circle members <a href="/polls">periodically vote on a selection from this list</a> to pick one ebook for immediate production. You can <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> to have a voice in the future of the Standard Ebooks catalog.</p>
 		</section>
 		<section id="omnibuses">
 			<h2>Omnibuses<a class="heading-permalink" href="#omnibuses" aria-label="Permalink"></a></h2>

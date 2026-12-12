@@ -25,7 +25,7 @@ catch(ValueError){
 	<section class="bulk-downloads">
 		<h1>Down­loads by <?= Formatter::EscapeHtml($title) ?></h1>
 		<? if(!Session::$User?->Benefits->CanBulkDownload){ ?>
-			<p><a href="/about#patrons-circle">Patrons circle members</a> get convenient access to zip files containing collections of different categories of ebooks. You can <a href="/donate#patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature, and download these collections files too.</p>
+			<p><a href="/about#patrons-circle">Patrons circle members</a> get convenient access to zip files containing collections of different categories of ebooks. You can <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature, and download these collections files too.</p>
 		<? } ?>
 		<p>These zip files contain each ebook in every format we offer, and are kept updated with the latest versions of each ebook. Read about <a href="/help/how-to-use-our-ebooks#which-file-to-download">which file format to download</a>.</p>
 		<? if($labelType == Enums\BulkDownloadLabelType::Month){ ?>

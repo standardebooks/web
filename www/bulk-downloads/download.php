@@ -63,7 +63,7 @@ catch(Exceptions\PermissionsInvalidException){
 <main>
 	<section class="narrow">
 		<h1>Downloading Ebook Collections</h1>
-		<p><a href="/about#patrons-circle">Patrons circle members</a> can download zip files containing all of the ebooks that were released in a given month of Standard Ebooks history. You can <a href="/donate#patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature.</p>
+		<p><a href="/about#patrons-circle">Patrons circle members</a> can download zip files containing all of the ebooks that were released in a given month of Standard Ebooks history. You can <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> with a small donation in support of our continuing mission to create free, beautiful digital literature.</p>
 	</section>
 </main>
 <?= Template::Footer() ?>

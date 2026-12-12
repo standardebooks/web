@@ -62,7 +62,7 @@ if($result->Page > 1){
 				<img src="/images/county-election@2x.jpg" alt="Voters step up to cast votes in a county poll."/>
 			</picture>
 			<p>Periodically members of the <a href="/about#patrons-circle">Standard Ebooks Patrons Circle</a> vote on the next ebook from the <a href="/contribute/wanted-ebooks">Wanted Ebook List</a> to enter immediate production.</p>
-			<p>Anyone can <a href="/donate#patrons-circle">join the Patrons Circle</a> by making a small donation in support of our mission of producing beautiful digital literature, for free distribution.</p>
+			<p>Anyone can <a href="/donations/new?join-patrons-circle">join the Patrons Circle</a> by making a small donation in support of our mission of producing beautiful digital literature, for free distribution.</p>
 		<? } ?>
 
 		<? if(sizeof($futurePolls) > 0 && $result->Page == 1){ ?>

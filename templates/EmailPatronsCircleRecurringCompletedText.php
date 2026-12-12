@@ -8,7 +8,7 @@ We need the financial support of literature lovers like you in order to keep pro
 
 **We can’t do it without you.** Will you rejoin us in our journey of producing free beautiful digital literature?
 
-Renew your Patrons Circle membership here: <<?= SITE_URL ?>/donate#patrons-circle>
+Renew your Patrons Circle membership here: <<?= SITE_URL ?>/donations/new?join-patrons-circle>
 
 I hope to see you back!
 

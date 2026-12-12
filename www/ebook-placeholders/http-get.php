@@ -98,7 +98,7 @@ catch(Exceptions\EbookNotFoundException){
 						</li>
 						<? if(!$ebook->EbookPlaceholder->IsWanted){ ?>
 							<li>
-								<p><a href="/donate#patrons-circle">Join the Patrons Circle</a> to request that we add this book to our <a href="/contribute/wanted-ebooks">Wanted Ebooks list</a>. Books on this list have a high priority of getting produced, as our volunteers often select from this list when deciding what to work on next. Our Patrons may add one book to the Wanted Ebooks list per quarter.</p>
+								<p><a href="/donations/new?join-patrons-circle">Join the Patrons Circle</a> to request that we add this book to our <a href="/contribute/wanted-ebooks">Wanted Ebooks list</a>. Books on this list have a high priority of getting produced, as our volunteers often select from this list when deciding what to work on next. Our Patrons may add one book to the Wanted Ebooks list per quarter.</p>
 							</li>
 						<? } ?>
 						<li>

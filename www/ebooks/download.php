@@ -143,7 +143,7 @@ catch(Exceptions\FileInvalidException | Exceptions\EbookNotFoundException){
 				<a href="/donate" class="button">Make a donation towards free literature</a>
 			</p>
 			<p class="stinger">Join the Patrons Circle</p>
-			<p><a href="/donate#patrons-circle">Joining our Patrons Circle</a> gives you access to some awesome book-lover benefits:</p>
+			<p><a href="/donations/new?join-patrons-circle">Joining our Patrons Circle</a> gives you access to some awesome book-lover benefits:</p>
 			<ul>
 				<li>
 					<p>Your name <a href="/about#patrons-circle">listed on our masthead</a>. (You can also remain anonymous if you prefer.)</p>
