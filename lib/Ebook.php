@@ -581,19 +581,19 @@ final class Ebook{
 				if($this->ReadingEase > 89){
 					$this->ReadingEaseDescription = 'very easy';
 				}
-				elseif($this->ReadingEase >= 79 && $this->ReadingEase <= 89){
+				elseif($this->ReadingEase >= 79){
 					$this->ReadingEaseDescription = 'easy';
 				}
-				elseif($this->ReadingEase > 69 && $this->ReadingEase <= 79){
+				elseif($this->ReadingEase > 69){
 					$this->ReadingEaseDescription = 'fairly easy';
 				}
-				elseif($this->ReadingEase > 59 && $this->ReadingEase <= 69){
+				elseif($this->ReadingEase > 59){
 					$this->ReadingEaseDescription = 'average difficulty';
 				}
-				elseif($this->ReadingEase > 49 && $this->ReadingEase <= 59){
+				elseif($this->ReadingEase > 49){
 					$this->ReadingEaseDescription = 'fairly difficult';
 				}
-				elseif($this->ReadingEase > 39 && $this->ReadingEase <= 49){
+				elseif($this->ReadingEase > 39){
 					$this->ReadingEaseDescription = 'difficult';
 				}
 				else{

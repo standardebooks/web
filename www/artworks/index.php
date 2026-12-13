@@ -171,7 +171,7 @@ catch(Exceptions\PageOutOfBoundsException $ex){
 			<label class="sort">
 				<span>Sort</span>
 				<select name="sort">
-					<option value="<?= Enums\ArtworkSortType::CreatedNewest->value ?>"<? if($sort == Enums\ArtworkSortType::CreatedNewest){ ?> selected="selected"<? } ?>>Date added (new → old)</option>
+					<option value="<?= Enums\ArtworkSortType::CreatedNewest->value ?>"<? if($sort === null){ ?> selected="selected"<? } ?>>Date added (new → old)</option>
 					<option value="<?= Enums\ArtworkSortType::ArtistAlpha->value ?>"<? if($sort == Enums\ArtworkSortType::ArtistAlpha){ ?> selected="selected"<? } ?>>Artist name (a → z)</option>
 					<option value="<?= Enums\ArtworkSortType::CompletedNewest->value ?>"<? if($sort == Enums\ArtworkSortType::CompletedNewest){ ?> selected="selected"<? } ?>>Date artwork completed (new → old)</option>
 				</select>

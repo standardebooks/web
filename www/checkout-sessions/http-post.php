@@ -26,7 +26,7 @@ try{
 		$amount = Http::$Request->Body->Get('amount-' . $frequency . '-' . $membership, 'int');
 	}
 	$isPatron = $frequency != 'once' && $membership == 'join';
-	$isAnonymous = !$isPatron || $membership != 'join' || Http::$Request->Body->Get('list-name') != 'yes';
+	$isAnonymous = !$isPatron || Http::$Request->Body->Get('list-name') != 'yes';
 	$email = trim(Session::$User !== null ? (string)Session::$User->Email : (Http::$Request->Body->Get('email') ?? ''));
 	// Only use the name field when the donor has selected a public masthead listing.
 	$name = '';

@@ -36,7 +36,6 @@ try{
 		throw new Exceptions\WebhookException('Couldn\'t understand HTTP request.', $post);
 	}
 
-	/** @var array<array<string>> $data */
 	$data = json_decode($post, true);
 
 	// Decide what event we just received.
@@ -49,8 +48,8 @@ try{
 		case 'push':
 			$log->Queue('Event type: push.');
 
-			// Get the ebook ID. PHP doesn't throw exceptions on invalid array indexes, so check that first.
-			if(!array_key_exists('repository', $data) || !array_key_exists('name', $data['repository'])){
+			// Check the push payload for the repository name and commit SHA.
+			if(!is_array($data) || !is_array($data['repository'] ?? null) || !is_string($data['repository']['name'] ?? null) || !is_string($data['after'] ?? null)){
 				throw new Exceptions\WebhookException('Couldn\'t understand HTTP POST data.', $post);
 			}
 
@@ -88,7 +87,7 @@ try{
 				throw new Exceptions\WebhookException('Couldn\'t process ebook.', $post);
 			}
 			else{
-				if($data['after'] == $lastCommitSha1){
+				if($data['after'] === $lastCommitSha1){
 					// This commit is already in our local repo, so silent success.
 					$log->Queue('Local repo already in sync, no action taken.');
 					break;

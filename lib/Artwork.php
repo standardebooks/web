@@ -252,7 +252,7 @@ final class Artwork{
 			if(!isset($this->Dimensions)){
 				$this->Dimensions = '';
 				try{
-					list($imageWidth, $imageHeight) = (@getimagesize($this->ImageFsPath) ?? throw new \Exception());
+					list($imageWidth, $imageHeight) = @getimagesize($this->ImageFsPath);
 					if($imageWidth && $imageHeight){
 						$this->Dimensions = number_format($imageWidth) . ' × ' . number_format($imageHeight);
 					}
@@ -547,7 +547,7 @@ final class Artwork{
 				if($isImageMimeTypeValid){
 					// Check for minimum dimensions.
 					try{
-						list($imageWidth, $imageHeight) = (@getimagesize($imagePath) ?? throw new \Exception());
+						list($imageWidth, $imageHeight) = @getimagesize($imagePath);
 						if(!$imageWidth || !$imageHeight || $imageWidth < ARTWORK_IMAGE_MINIMUM_WIDTH || $imageHeight < ARTWORK_IMAGE_MINIMUM_HEIGHT){
 							$error->Add(new Exceptions\ArtworkImageDimensionsTooSmallException());
 						}
@@ -636,9 +636,11 @@ final class Artwork{
 			throw new Exceptions\UrlInvalidException($url);
 		}
 
-		if(!is_array($parsedUrl)){
+		if(!isset($parsedUrl['host'])){
 			throw new Exceptions\UrlInvalidException($url);
 		}
+
+		$parsedUrl['path'] = $parsedUrl['path'] ?? '';
 
 		if(stripos($parsedUrl['host'], 'hathitrust.org') !== false){
 			$exampleUrl = 'https://babel.hathitrust.org/cgi/pt?id=hvd.32044034383265&seq=13';

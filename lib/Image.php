@@ -63,7 +63,7 @@ class Image{
 			$imageWidth = imagesx($sourceImageHandle);
 			$imageHeight = imagesy($sourceImageHandle);
 
-			if($imageWidth <= 0 || $imageHeight <= 0 || $width <= 0 || $height <= 0){
+			if($width <= 0 || $height <= 0){
 				throw new Exceptions\ImageOperationFailedException();
 			}
 			$destinationImageHandle = imagecreatetruecolor($width, $height);
@@ -231,7 +231,7 @@ class Image{
 			$imageWidth = imagesx($sourceImageHandle);
 			$imageHeight = imagesy($sourceImageHandle);
 
-			if($imageWidth <= 0 || $imageHeight <= 0 || $maximumWidth <= 0 || $maximumHeight <= 0 || $minimumCropWidth <= 0 || $minimumCropHeight <= 0){
+			if($maximumWidth <= 0 || $maximumHeight <= 0 || $minimumCropWidth <= 0 || $minimumCropHeight <= 0){
 				throw new Exceptions\ImageOperationFailedException();
 			}
 
@@ -302,7 +302,7 @@ class Image{
 			$imageWidth = imagesx($sourceImageHandle);
 			$imageHeight = imagesy($sourceImageHandle);
 
-			if($imageWidth <= 0 || $imageHeight <= 0 || $width <= 0 || $height <= 0){
+			if($width <= 0 || $height <= 0){
 				throw new Exceptions\ImageOperationFailedException();
 			}
 

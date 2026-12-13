@@ -29,14 +29,11 @@ class Museum{
 			throw new Exceptions\UrlInvalidException($url);
 		}
 
-		if(!is_array($parsedUrl)){
+		if(!isset($parsedUrl['host'])){
 			throw new Exceptions\UrlInvalidException($url);
 		}
 
 		$parsedUrl['path'] = $parsedUrl['path'] ?? '';
-
-		// We've initialized `$parsedUrl`, formally define it for PHPStan.
-		/** @var array{'path': string, 'host': string, 'fragment'?: string, 'query'?: string} $parsedUrl */
 
 		// We can't match on TLD because extracting the TLD for double-barrel TLDs, like .gov.uk, requires a whitelist.
 

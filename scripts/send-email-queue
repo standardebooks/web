@@ -7,14 +7,17 @@ use function Safe\fopen;
 use function Safe\getopt;
 use function Safe\set_time_limit;
 
-function Usage(): void{
+/**
+ * Print the command's usage instructions and exit.
+ */
+function Usage(): never{
 	Cli::PrintHelp(
 		usage: '[command]send-email-queue[/] [[flag]--runs[/] [parameter]<NUMBER>[/]]',
 		description: 'Send any queued email messages.',
 		options: [
 			[
 				'name' => '[flag]--runs[/] [parameter]<NUMBER>[/]',
-				'description' => 'The number of evenly-spaced runs to perform in one minute. Defaults to [parameter]1[/].',
+				'description' => 'The number of evenly-spaced runs to perform in one minute, from 1 to 60. Defaults to [parameter]1[/].',
 			],
 		],
 	);
@@ -41,7 +44,11 @@ if(sizeof($parameters) != 0){
 
 set_time_limit(0); // Disable script timeout.
 
-$runs = $options['runs'] ?? 1;
+$runs = filter_var($options['runs'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 60]]);
+if($runs === false){
+	Cli::ExitWithError('--runs must be an integer from 1 to 60.');
+}
+
 $secondsBetweenRuns = (int)floor(60 / $runs);
 $emailsPerRun = (AWS_SES_MAX_EMAILS_PER_SECOND * $secondsBetweenRuns) - 5;
 

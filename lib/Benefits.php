@@ -50,7 +50,13 @@ class Benefits{
 
 				/** @phpstan-ignore-next-line */
 				foreach($this as $property => $value){
-					$rp = new ReflectionProperty(self::class, $property);
+					try{
+						$rp = new ReflectionProperty(self::class, $property);
+					}
+					catch(ReflectionException){
+						return false;
+					}
+
 					$type = $rp->getType();
 
 					if($type !== null && ($type instanceof \ReflectionNamedType)){

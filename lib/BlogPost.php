@@ -284,7 +284,7 @@ class BlogPost{
 				}
 
 				$imageSize = getimagesize($heroImagePath);
-				if($imageSize === null || $imageSize[0] == 0 || $imageSize[1] == 0){
+				if($imageSize[0] == 0 || $imageSize[1] == 0){
 					$error->Add(new Exceptions\ImageUploadInvalidException());
 				}
 			}
