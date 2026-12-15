@@ -260,7 +260,7 @@ form.create-update-artwork fieldset p:first-of-type{
 	margin-top: 0;
 }
 
-form.create-update-artwork label{
+form.create-update-artwork label:not(:has(input[name="artwork-completed-year-is-circa"])){
 	display: block;
 }
 

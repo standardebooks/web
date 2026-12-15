@@ -2076,11 +2076,6 @@ label span + span:not(:has(> select)){
 	line-height: 1.2;
 }
 
-label:has(span + span) input[type="checkbox"]{
-	align-self: start;
-	margin-top: 3px;
-}
-
 label span + span code{
 	font-style: normal;
 }
@@ -2112,9 +2107,6 @@ label:has(> span) input[type="radio"],
 label:has(> span) input[type="checkbox"]{
 	grid-row: 1 / span 2;
 	justify-self: center;
-	align-self: center;
-	margin: 0;
-	margin-right: .5rem;
 }
 
 select[multiple]{
@@ -3099,13 +3091,17 @@ label:has(input[type="checkbox"]){
 	display: inline-flex;
 	align-items: flex-start;
 	text-align: left;
-	line-height: 1;
 	cursor: pointer;
 }
 
-label:has(input[type="radio"]) input,
-label:has(input[type="checkbox"]) input{
-	margin-right: .5rem;
+label > input:is([type="radio"], [type="checkbox"]){
+	/* Center the control within the first line of the label. */
+	align-self: start;
+	font: inherit;
+	margin: 0 .5rem 0 0;
+	position: relative;
+	inset-block-start: .5lh;
+	translate: 0 -50%;
 }
 
 label:has(input[type="radio"]) span,
@@ -4583,6 +4579,12 @@ main p.please-wait + svg{
 @media(max-width: 580px){
 	figure.realistic-ebook{
 		display: none;
+	}
+}
+
+@media(max-width: 600px){
+	form[action="/newsletter-subscriptions"] label:has(input[type="email"]){
+		width: 100%;
 	}
 }
 
