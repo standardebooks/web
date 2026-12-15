@@ -92,12 +92,14 @@ if($donationDrive instanceof DonationCounter){
 			<? } ?>
 		</div>
 		<? if($donationDrive->IsStretchEnabled){ ?>
-			<p>When we started this drive, we set a goal of <?= number_format($donationDrive->Target) ?> Patrons Circle members by <?= $deadline ?>. Thanks to the incredible generosity of literature lovers like you, we hit that goal faster than we hoped!</p>
-			<p>Since there’s still some time left in our drive, we thought we’d challenge our readers to help us reach our stretch goal of <?= number_format($donationDrive->CurrentTarget) ?> patrons, so that we can continue on a rock-solid financial footing. Will you help us with a donation, and support free and unrestricted digital literature?</p>
+			<p>It takes a huge amount of resources and highly-skilled work to create and distribute each of our free ebooks, and we need your support to keep it up. That’s why this season we set out to welcome <?= number_format($donationDrive->Target) ?> new patrons by <?= $deadline ?>.</p>
+			<p>Thanks to the incredible generosity of literature lovers like you, we hit that goal faster than we hoped! Since there’s still some time left, we thought we’d challenge our readers to help us reach our stretch goal of <?= number_format($donationDrive->CurrentTarget) ?> patrons, so that we can continue producing high-quality, free ebooks.</p>
 		<? }else{ ?>
 			<p>It takes a huge amount of resources and highly-skilled work to create and distribute each of our free ebooks, and we need your support to keep it up. That’s why we want to welcome <?= number_format($donationDrive->CurrentTarget) ?> new patrons by <?= $deadline ?>. It’s our patrons who keep us on the stable financial footing we need to continue producing and giving away beautiful ebooks.</p>
-			<p>Will you become a patron, and support free and unrestricted digital literature?</p>
 		<? } ?>
+		<p>
+			<em>Will you become a patron, and support free and unrestricted digital literature?</em>
+		</p>
 		<p class="donate-button">
 			<a class="button" href="/donations/new?join-patrons-circle">Join the patrons circle</a>
 		</p>
