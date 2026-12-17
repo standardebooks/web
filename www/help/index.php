@@ -15,9 +15,22 @@
 			</li>
 			<li>
 				<p>
-					<a href="/sessions/new">Log in to manage or cancel your recurring donation</a>
+					<a href="/donate">Make a donation in support of free, beautiful literature</a>
 				</p>
 			</li>
+			<? if(Session::$User === null){ ?>
+				<li>
+					<p>
+						<a href="/sessions/new">Log in to manage your recurring donation</a>
+					</p>
+				</li>
+			<? }elseif(Session::$User->HasActiveSubscription){ ?>
+				<li>
+					<p>
+						<a href="<?= Session::$User->Url ?>">Manage your recurring donation</a>
+					</p>
+				</li>
+			<? } ?>
 		</ul>
 	</section>
 </main>

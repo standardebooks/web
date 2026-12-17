@@ -9,6 +9,9 @@ if(Session::$User?->Benefits->CanAccessFeeds){
 <?= Template::Header(title: 'How to Add an OPDS Feed to Your Ereader', highlight: 'donate', description: 'Step-by-step instructions for adding an OPDS feed to your ereader.', canonicalUrl: '/help/how-to-add-an-opds-feed-to-your-ereader', css: ['/css/opds.css']) ?>
 <main>
 	<article>
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<a href="/help">Help</a> →
+		</nav>
 		<h1>How to Add an OPDS Feed to Your Ereader</h1>
 		<p>Use these instructions to connect our <a href="/feeds/opds">OPDS feed</a> to your ereader of choice, so that you can access our entire ebook catalog directly in your ereader.</p>
 		<p>Is your ereader missing? Are any of these instructions out-of-date? <a href="/about#masthead">Contact us</a> to help us fix it!</p>

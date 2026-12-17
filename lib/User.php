@@ -115,6 +115,13 @@ final class User{
 		}
 	}
 
+	/** Whether this user has any active recurring donation subscriptions. */
+	public private(set) bool $HasActiveSubscription{
+		get{
+			return $this->HasActiveSubscription ??= Db::QueryBool('select exists(select * from Subscriptions where UserId = ? and EndedAt is null)', [$this->UserId]);
+		}
+	}
+
 	public private(set) bool $HasFracturedAtlasPayments{
 		get{
 			if(!isset($this->HasFracturedAtlasPayments)){

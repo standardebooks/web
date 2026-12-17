@@ -2720,13 +2720,8 @@ h1 + ul.message,
 	align-content: center;
 }
 
-#donate .button-row > .button[href="/donations/new"]{
+#donate .button-row > .button.primary{
 	font-size: 1.25rem;
-}
-
-#donate .button-row.counter-active > .button{
-	grid-column: auto;
-	width: 100%;
 }
 
 #donate .button-row .divider{
@@ -2755,8 +2750,7 @@ h1 + ul.message,
 	align-content: center;
 }
 
-#donate .button-row .alternatives .button:last-child,
-#donate .button-row.counter-active .alternatives .button:only-child{
+#donate .button-row:not(.counter-active) .alternatives .button:last-child{
 	grid-column: 1 / -1;
 	justify-self: center;
 	width: auto;
@@ -2771,6 +2765,10 @@ h1 + ul.message,
 }
 
 .donate aside:first-child{
+	margin-top: 0;
+}
+
+.donate > .button-row + aside:not(.alert):not(.donation){
 	margin-top: 0;
 }
 
@@ -4373,6 +4371,11 @@ main p.please-wait + svg{
 	#donate .button-row.center{
 		grid-template-columns: 1fr;
 		grid-template-rows: 1fr auto 1fr 1fr;
+	}
+
+	#donate .button-row.counter-active .button{
+		padding-inline: 1rem;
+		width: auto;
 	}
 
 	.donate a.button{

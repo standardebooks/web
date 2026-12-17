@@ -1,6 +1,9 @@
 <?= Template::Header(title: 'How to Use Our Ebooks', highlight: 'contribute', isManual: true, description: 'Help, tips, and tricks for using the ebook files you download from Standard Ebooks.', canonicalUrl: '/help/how-to-use-our-ebooks') ?>
 <main>
 	<article>
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<a href="/help">Help</a> →
+		</nav>
 		<h1>How to Use Our Ebooks</h1>
 		<section id="which-file-to-download">
 			<h2>Which file should I download?<a class="heading-permalink" href="#which-file-to-download" aria-label="Permalink"></a></h2>

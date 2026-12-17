@@ -1,6 +1,9 @@
 <?= Template::Header(title: 'Donating via a Donor-Advised Fund', highlight: 'donate', description: 'A guide to donating to Standard Ebooks via a Donor-Advised Fund.', canonicalUrl: '/help/donating-via-a-donor-advised-fund') ?>
 <main>
 	<article class="donate">
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<a href="/donate">Donate</a> →
+		</nav>
 		<h1>Donating via a Donor-Advised Fund</h1>
 		<p>
 			<i>(You can read more about donating via a Donor-Advised Fund at <a href="https://fracturedatlas.zendesk.com/hc/en-us/articles/115001326294-Donor-Advised-Donations">this Fractured Atlas help desk article</a>.)</i>
@@ -26,6 +29,17 @@
 						P.O. Box 55<br/>
 						Hartsdale, NY 10530-0055
 					</address>
+				</li>
+			</ul>
+		</section>
+		<section id="other-ways-to-make-a-tax-deductible-donation">
+			<h2>Other ways to make a tax-deductible donation<a class="heading-permalink" href="#other-ways-to-make-a-tax-deductible-donation" aria-label="Permalink"></a></h2>
+			<ul>
+				<li>
+					<p><a href="/help/donating-with-a-company-match">Donate with a company match.</a></p>
+				</li>
+				<li>
+					<p><a href="/help/make-a-tax-deductible-donation">Make a tax-deductible donation with your credit or bank card.</a></p>
 				</li>
 			</ul>
 		</section>

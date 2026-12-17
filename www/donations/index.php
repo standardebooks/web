@@ -26,16 +26,18 @@ $donateUrl = $donationCounter === null ? '/donations/new' : 'https://fundraising
 			<h2>Make a donation</h2>
 			<p class="button-row center<? if($donationCounter !== null){ ?> counter-active<? } ?>">
 				<? if($donationCounter !== null){ ?>
-					<a href="https://fundraising.fracturedatlas.org/standard-ebooks/monthly_support" class="button">Start a recurring donation</a>
-					<a href="https://fundraising.fracturedatlas.org/standard-ebooks/general_support" class="button">Make a one-time donation</a>
+					<a href="https://fundraising.fracturedatlas.org/standard-ebooks/general_support" class="button primary">Make a one-time donation</a>
+					<a href="/donations/new" class="button">Start a recurring donation</a>
 				<? }else{ ?>
-					<a href="<?= $donateUrl ?>" class="button">Donate now!</a>
+					<a href="<?= $donateUrl ?>" class="button primary">Donate now!</a>
 				<? } ?>
 				<span class="divider">or</span>
 				<span class="alternatives">
 					<a href="/help/donating-via-a-donor-advised-fund" class="button">Donate via a <br/>donor-advised fund</a>
 					<a href="/help/donating-with-a-company-match" class="button">Donate with a<br/> company match</a>
-					<? if($donationCounter === null){ ?><a href="https://fundraising.fracturedatlas.org/standard-ebooks/monthly_support" class="button">Make a <br/>tax-deductible donation</a><? } ?>
+					<? if($donationCounter === null){ ?>
+						<a href="/help/make-a-tax-deductible-donation" class="button">Make a <br/>tax-deductible donation</a>
+					<? } ?>
 				</span>
 			</p>
 		</section>
@@ -125,6 +127,11 @@ $donateUrl = $donationCounter === null ? '/donations/new' : 'https://fundraising
 			</ul>
 			<p>To inquire about sponsorship options, contact the <a href="/about#editor-in-chief">Standard Ebooks Editor-in-Chief</a>.</p>
 		</section>
+		<? if($donationCounter !== null){ ?>
+			<aside>
+				<p>Standard Ebooks is a sponsored project of <a href="https://www.fracturedatlas.org/">Fractured Atlas</a>, a non-profit arts service organization. Contributions for the charitable purposes of Standard Ebooks must be made payable to “Fractured Atlas” only and are tax-deductible to the extent permitted by law.</p>
+			</aside>
+		<? } ?>
 	</section>
 </main>
 <?= Template::Footer() ?>

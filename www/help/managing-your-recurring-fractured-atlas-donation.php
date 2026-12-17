@@ -1,6 +1,9 @@
 <?= Template::Header(title: 'Managing or Cancelling Your Recurring Fractured Atlas Donation', highlight: 'contribute', isManual: false, description: 'Help with managing your recurring donation to Standard Ebooks made via Fractured Atlas.', canonicalUrl: '/help/managing-your-recurring-fractured-atlas-donation') ?>
 <main>
 	<article>
+		<nav class="breadcrumbs" aria-label="Breadcrumbs">
+			<a href="/help">Help</a> →
+		</nav>
 		<h1>Managing or Cancelling Your Recurring Fractured Atlas Donation</h1>
 		<p>You can manage your recurring donation by <a href="/sessions/new">logging in to your Standard Ebooks account</a>. If you started a recurring donation using Fractured Atlas, then you can change or cancel it yourself by following these steps:</p>
 		<section id="log-in-to-your-fractured-atlas-account">

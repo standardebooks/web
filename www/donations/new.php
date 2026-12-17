@@ -34,8 +34,6 @@ if($joinPatronsCircle){
 		$selectedFrequency = 'month';
 	}
 }
-
-$hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists(select * from Subscriptions where UserId = ? and EndedAt is null)', [Session::$User->UserId]);
 ?>
 <?= Template::Header(title: 'Make a donation', highlight: 'donate', description: 'Donate to Standard Ebooks.', css: ['/css/donations.css'], canonicalUrl: '/donations/new') ?>
 <main>
@@ -54,7 +52,7 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 			<source srcset="/images/one-dollar-silver-certificate@2x.jpg 2x, /images/one-dollar-silver-certificate.jpg 1x" type="image/jpeg"/>
 			<img src="/images/one-dollar-silver-certificate@2x.jpg" alt="A painting of a one-dollar silver certificate against a dark background."/>
 		</picture>
-		<? if(Session::$User !== null && $hasActiveSubscription){ ?>
+		<? if(Session::$User !== null && Session::$User->HasActiveSubscription){ ?>
 			<aside class="alert">
 				<p>Heads up—you already have an active recurring donation! You can <a href="<?= Session::$User->Url ?>">manage it from your account page</a>.</p>
 			</aside>
@@ -171,7 +169,7 @@ $hasActiveSubscription = Session::$User !== null && Db::QueryBool('select exists
 			<button class="next">Continue to checkout</button>
 		</form>
 		<aside>
-			<p>Donations made via this form are not tax-deductible. To make a tax-deductible donation, <a href="https://fundraising.fracturedatlas.org/standard-ebooks/general_support">use this form</a>; to donate via a donor-advised fund, <a href="/help/donating-via-a-donor-advised-fund">see here</a>.</p>
+			<p>Donations made via this form are not tax-deductible. You can also <a href="/help/make-a-tax-deductible-donation">make a tax-deductible donation</a> or <a href="/help/donating-via-a-donor-advised-fund">donate via a donor-advised fund</a>.</p>
 		</aside>
 	</section>
 </main>
