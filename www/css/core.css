@@ -4504,6 +4504,10 @@ main p.please-wait + svg{
 	dl .single-line-form button{
 		align-self: flex-end;
 	}
+
+	form[action="/newsletter-subscriptions"] label:has(input[type="email"]){
+		width: 100%;
+	}
 }
 
 @media(max-width: 720px){
@@ -4582,12 +4586,6 @@ main p.please-wait + svg{
 @media(max-width: 580px){
 	figure.realistic-ebook{
 		display: none;
-	}
-}
-
-@media(max-width: 600px){
-	form[action="/newsletter-subscriptions"] label:has(input[type="email"]){
-		width: 100%;
 	}
 }
 

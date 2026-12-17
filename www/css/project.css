@@ -66,7 +66,7 @@ table.data-table td.status.completed{
 	text-shadow: 1px 1px 0 rgba(0, 0, 0, .5);
 }
 
-@media(max-width: 750px){
+@media(max-width: 700px){
 	.project-form{
 		grid-template-columns: 1fr;
 	}
