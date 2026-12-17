@@ -14,7 +14,7 @@ $identifiers = [
 	'https://standardebooks.org/ebooks/arthur-ransome/swallowdale',
 	'https://standardebooks.org/ebooks/kate-obrien/without-my-cloak',
 	'https://standardebooks.org/ebooks/agatha-christie/the-sittaford-mystery',
-	'https://standardebooks.org/willa-cather/shadows-on-the-rock',
+	'https://standardebooks.org/ebooks/willa-cather/shadows-on-the-rock',
 	'https://standardebooks.org/ebooks/dorothy-m-richardson/dawns-left-hand',
 	'https://standardebooks.org/ebooks/dorothy-l-sayers/the-five-red-herrings',
 	'https://standardebooks.org/ebooks/p-g-wodehouse/if-i-were-you',
@@ -82,7 +82,7 @@ foreach($ebooks as $ebook){
 		case 'https://standardebooks.org/ebooks/franklin-w-dixon/what-happened-at-midnight':
 			$description = '<p>The <a href="/collections/the-hardy-boys">Hardy boys</a> and their friends are enjoying themselves at a party at Chet Morton’s farm when Joe Hardy suddenly disappears without a trace. Eager to keep everyone calm, the guests decide it was a practical joke, but Frank Hardy isn’t so sure. Has someone from their past come back for revenge, or is this a new foe who has finally outwitted the famous amateur sleuths?</p>';
 			break;
-		case 'https://standardebooks.org/willa-cather/shadows-on-the-rock':
+		case 'https://standardebooks.org/ebooks/willa-cather/shadows-on-the-rock':
 			$description = '<p>Euclide Auclair and his young daughter Cecile are French colonists in Quebec at the end of the 17th century. The story traces a year in the lives of this father and daughter as they weave into and out of the orbits of historical figures like Louis de Buade de Frontenac, François de Laval, and Jean-Baptiste de La Croix de Chevrières de Saint-Vallier, all while struggling to build a new life in the harsh wilderness of the New World.</p>';
 			break;
 		case 'https://standardebooks.org/ebooks/dorothy-m-richardson/dawns-left-hand':
