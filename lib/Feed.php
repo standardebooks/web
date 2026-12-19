@@ -2,10 +2,15 @@
 use Safe\DateTimeImmutable;
 
 use function Safe\exec;
+use function Safe\fclose;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\fopen;
+use function Safe\fstat;
 use function Safe\glob;
 use function Safe\preg_match;
+use function Safe\preg_replace;
+use function Safe\stream_get_contents;
 use function Safe\tempnam;
 use function Safe\unlink;
 
@@ -83,6 +88,78 @@ abstract class Feed{
 		}
 
 		include(WEB_ROOT . '/feeds/401.php');
+		exit();
+	}
+
+	/**
+	 * Serve a generated ebook feed with personalized download links.
+	 */
+	public static function ServeCatalog(string $path, string $mimeType, ?string $identifier, bool $isOnix = false): never{
+		$file = fopen($path, 'rb');
+
+		try{
+			$body = stream_get_contents($file);
+			$modifiedAt = fstat($file)['mtime'];
+		}
+		finally{
+			fclose($file);
+		}
+
+		// Keep the file's modification date and cap it at the request time as Apache does.
+		header('last-modified: ' . gmdate('D, d M Y H:i:s', min($modifiedAt, NOW->getTimestamp())) . ' GMT');
+		self::ServeWithDownloadLinks($body, $mimeType, $identifier, $isOnix);
+	}
+
+	/**
+	 * Serve a feed response with eligible download identifiers and a validator for the response body.
+	 */
+	public static function ServeWithDownloadLinks(string $body, string $mimeType, ?string $identifier, bool $isOnix = false): never{
+		$user = Session::$User;
+		if($identifier === null && $user?->Benefits->CanAccessFeeds && $user->Email !== null){
+			$identifier = (string)$user->Email;
+		}
+
+		$query = '';
+		if($identifier !== null){
+			$query = '?identifier=' . rawurlencode($identifier);
+		}
+
+		if($isOnix){
+			if($identifier !== null){
+				// ONIX resource links use the canonical ebook URL from the OPF metadata.
+				$body = preg_replace('~(<ResourceLink>'
+					. preg_quote(EBOOKS_IDENTIFIER_PREFIX, '~')
+					. '[a-z0-9_/-]+/downloads/[^/<>"?\\s]+\\.(?:epub|azw3))(?:\\?[^<>\\s]*)?</ResourceLink>~', '${1}' . $query . '</ResourceLink>', $body);
+			}
+		}
+		else{
+			// Match only same-site ebook file hrefs in the serialized XML or JSON.
+			$body = preg_replace('~((?:<link\\s+href=|"href":\\s*)"'
+				. preg_quote(SITE_URL, '~')
+				. '/ebooks/[a-z0-9_/-]+/downloads/[^/"?\\s]+\\.(?:epub|azw3))(?:\\?[^"\\s]*)?"~', '${1}' . $query . '"', $body);
+		}
+
+		header('content-type: ' . $mimeType);
+		header('vary: Authorization, Cookie', false);
+
+		$etag = '"' . hash('sha256', $body) . '"';
+		header('etag: ' . $etag);
+
+		// A date alone cannot distinguish catalogs containing different download identifiers.
+		$ifNoneMatch = trim(Http::$Request->Headers['if-none-match'] ?? '');
+		if($ifNoneMatch === '*' || preg_match('/(?:^|,)\\s*(?:W\\/)?' . preg_quote($etag, '/') . '\\s*(?:,|$)/', $ifNoneMatch)){
+			http_response_code(Enums\HttpCode::NotModified->value);
+			exit();
+		}
+
+		if($ifNoneMatch === '' && isset(Http::$Request->Headers['if-modified-since']) && !isset(Http::$Request->Headers['if-match']) && !isset(Http::$Request->Headers['if-unmodified-since'])){
+			header('Status: 200 OK'); // PHP-FPM omits the Status header for http_response_code(200), letting Apache return 304 based on the shared file's timestamp.
+		}
+
+		if(Http::$Request->RawMethod !== Enums\HttpMethod::Head){
+			print($body);
+		}
+
 		exit();
 	}
 
