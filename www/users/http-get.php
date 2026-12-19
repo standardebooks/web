@@ -57,11 +57,15 @@ try{
 
 	/** @var array<Subscription> $subscriptions */
 	$subscriptions = [];
+	/** @var array<ApiKey> $apiKeys */
+	$apiKeys = [];
+
 	if($isLocalUser){
 		$subscriptions = Db::Query('select * from Subscriptions where UserId = ? and EndedAt is null order by CreatedAt desc', [$user->UserId], Subscription::class);
 	}
 	elseif(Session::$User->Benefits->CanEditUsers){
 		$subscriptions = Db::Query('select * from Subscriptions where UserId = ? order by CreatedAt desc', [$user->UserId], Subscription::class);
+		$apiKeys = ApiKey::GetAllByUserId($user->UserId);
 	}
 
 	$hasActivePatron = false;
@@ -226,6 +230,28 @@ catch(Exceptions\PermissionsInvalidException){
 				<dt>Created:</dt>
 				<dd><?= $user->CreatedAt->format(Enums\DateTimeFormat::FullDateTime->value) ?></dd>
 			</dl>
+
+			<? if(sizeof($apiKeys) > 0){ ?>
+				<h2>API Keys</h2>
+				<table class="data-table api-keys">
+					<thead>
+						<tr>
+							<th scope="col">API key</th>
+							<th scope="col">Status</th>
+							<th scope="col">Created</th>
+						</tr>
+					</thead>
+					<tbody>
+						<? foreach($apiKeys as $apiKey){ ?>
+							<tr>
+								<td><?= Formatter::EscapeHtml($apiKey->ApiKey) ?></td>
+								<td><? if($apiKey->IsEnabled){ ?>Enabled<? }else{ ?>Disabled<? } ?></td>
+									<td><time datetime="<?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::Html->value) ?>"><?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::ShortDate->value) ?></time></td>
+							</tr>
+						<? } ?>
+					</tbody>
+				</table>
+			<? } ?>
 
 			<h2>Patron info</h2>
 			<dl>

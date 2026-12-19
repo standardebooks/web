@@ -1,4 +1,6 @@
 <?
+use function Safe\preg_match;
+
 class Benefits{
 	use Traits\PropertyFromRequest;
 
@@ -95,6 +97,23 @@ class Benefits{
 			|| $this->CanCreateNewsletterMailings
 			|| $this->CanEditNewsletterMailings
 			|| $this->CanViewReports;
+	}
+
+	/**
+	 * Get the current benefits for the account that owns an enabled API key.
+	 */
+	public static function GetByApiKey(?string $apiKey): ?Benefits{
+		if($apiKey === null){
+			return null;
+		}
+
+		return Db::Query('
+			select b.*
+			from ApiKeys a
+			inner join Users u using (UserId)
+			inner join Benefits b using (UserId)
+			where a.ApiKey = ? and a.IsEnabled = true
+		', [$apiKey], Benefits::class)[0] ?? null;
 	}
 
 	private function Validate(): void{

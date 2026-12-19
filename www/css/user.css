@@ -16,6 +16,23 @@ dl > dd.id{
 	overflow-wrap: anywhere;
 }
 
+.api-keys{
+	width: auto;
+}
+
+.api-keys td{
+	white-space: normal;
+}
+
+.api-keys td:first-child{
+	overflow-wrap: anywhere;
+}
+
+.api-keys time{
+	width: auto;
+	margin: 0;
+}
+
 :is(.payments, .subscriptions){
 	margin-top: 1rem;
 }

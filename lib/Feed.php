@@ -68,7 +68,11 @@ abstract class Feed{
 	 * Check whether an email address or API key belongs to an account with feed access.
 	 */
 	public static function IdentifierCanAccessFeeds(?string $identifier): bool{
-		return $identifier !== null && Db::QueryBool('select exists(select * from Users u inner join Benefits b using (UserId) where (u.Email = ? or u.Uuid = ?) and b.CanAccessFeeds = true)', [$identifier, $identifier]);
+		if($identifier !== null && str_contains($identifier, '@')){
+			return Db::QueryBool('select exists(select * from Users u inner join Benefits b using (UserId) where u.Email = ? and b.CanAccessFeeds = true)', [$identifier]);
+		}
+
+		return Benefits::GetByApiKey($identifier)->CanAccessFeeds ?? false;
 	}
 
 	/**

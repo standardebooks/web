@@ -583,31 +583,6 @@ final class User{
 		return $availableUsers[array_rand($availableUsers)];
 	}
 
-	/**
-	 * Get a `User` if they are considered "registered".
-	 *
-	 * We consider a `User` "registered" if they have a row in the `Benefits` table. Emails without that row may only be signed up for the newsletter, and thus are not considered to be "registered" users.
-	 *
-	 * @param ?string $identifier Either an email or a UUID (i.e., an api key).
-	 *
-	 * @throws Exceptions\UserNotFoundException
-	 */
-	public static function GetIfRegistered(?string $identifier): User{
-		if($identifier === null){
-			throw new Exceptions\UserNotFoundException();
-		}
-
-		$user = Db::Query('
-					select u.*
-					from Users u
-					inner join Benefits using (UserId)
-					where u.Email = ?
-					    or u.Uuid = ?
-				', [$identifier, $identifier], User::class)[0] ?? throw new Exceptions\UserNotFoundException();
-
-		return $user;
-	}
-
 	public function FillFromRequestBody(): void{
 		$this->PropertyFromRequest('Name');
 		$this->PropertyFromRequest('Uuid');

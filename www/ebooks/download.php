@@ -4,6 +4,8 @@
  *
  * Download an ebook file, i.e. an epub or azw3 file.
  *
+ * Logged-in users are exempt from the download rate limit, as are requests with an email address or API key for an account with `CanAccessFeeds`.
+ *
  * For an available file, a request that passes any applicable rate-limit checks skips the donation page if any of these conditions apply.
  * - The user is logged in.
  * - The `hide-donation-messages` cookie is true and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
@@ -57,7 +59,7 @@ try{
 	$ipAddress = Http::$Request->RemoteAddress;
 	$userAgent = Http::$Request->Headers['user-agent'] ?? null;
 
-	if(!isset(Session::$User) && $ipAddress !== null){
+	if(!isset(Session::$User) && !$hasEligibleIdentifier && $ipAddress !== null){
 		$limitExceeded = false;
 
 		// Check for excessive downloads.

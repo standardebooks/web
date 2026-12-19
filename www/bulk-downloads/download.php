@@ -20,11 +20,16 @@ try{
 		throw new Exceptions\FileInvalidException();
 	}
 
-	if(Session::$User === null){
+	$benefits = Session::$User?->Benefits;
+	if(!$benefits?->CanBulkDownload){
+		$benefits = Benefits::GetByApiKey(Http::$Request->Username) ?? $benefits;
+	}
+
+	if($benefits === null){
 		throw new Exceptions\LoginRequiredException();
 	}
 
-	if(!Session::$User->Benefits->CanBulkDownload){
+	if(!$benefits->CanBulkDownload){
 		throw new Exceptions\PermissionsInvalidException();
 	}
 
