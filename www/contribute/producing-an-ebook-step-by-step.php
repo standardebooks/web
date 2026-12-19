@@ -642,7 +642,7 @@ proceed to seal up my confession, I bring the life of that unhappy Henry Jekyll 
 						<p>Find the largest possible cover image you can. Since the final image is 1400 × 2100, having to resize a small image will greatly reduce the quality of the final cover.</p>
 					</li>
 					<li>
-						<p>Your selection must in the style of a “fine art” oil painting, so that all Standard Ebooks have a consistent cover style.</p>
+						<p>Your selection must be in the style of a “fine art” oil painting, so that all Standard Ebooks have a consistent cover style.</p>
 					</li>
 					<li>
 						<p>The Standard Ebooks Editor-in-Chief has the final say on the cover image you pick, and it may be rejected for, among other things, poor public domain status research, being too low resolution, not fitting in with the “fine art” style, or being otherwise inappropriate for your ebook.</p>
