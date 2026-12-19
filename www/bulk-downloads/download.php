@@ -3,6 +3,7 @@
  * GET		/bulk-downloads/:path
  *
  * `:path` must end in `.zip`.
+ * The Basic Auth username or `identifier` query parameter accepts an email address or an enabled API key.
  */
 
 use function Safe\preg_match;
@@ -22,7 +23,8 @@ try{
 
 	$benefits = Session::$User?->Benefits;
 	if(!$benefits?->CanBulkDownload){
-		$benefits = Benefits::GetByApiKey(Http::$Request->Username) ?? $benefits;
+		$identifier = Http::$Request->Username ?? Http::$Request->UriQueryString->Get('identifier');
+		$benefits = Benefits::GetByIdentifier($identifier) ?? $benefits;
 	}
 
 	if($benefits === null){

@@ -13,11 +13,12 @@ try{
 		throw new Exceptions\NotFoundException();
 	}
 
-	$identifier = null;
-	$username = Http::$Request->Username;
-	if(Feed::IdentifierCanAccessFeeds($username)){
-		$identifier = $username;
+	$identifier = Http::$Request->Username ?? Http::$Request->UriQueryString->Get('identifier');
+
+	if(!Feed::IdentifierCanAccessFeeds($identifier)){
+		$identifier = null;
 	}
+
 	Feed::RequireAccess($identifier !== null);
 
 	if($perPage <= 0 || $perPage > RESULTS_MAX_PER_PAGE){

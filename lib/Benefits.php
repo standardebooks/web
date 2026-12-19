@@ -100,6 +100,22 @@ class Benefits{
 	}
 
 	/**
+	 * Get the current benefits for the account identified by an email address or enabled API key.
+	 */
+	public static function GetByIdentifier(?string $identifier): ?Benefits{
+		if($identifier !== null && str_contains($identifier, '@')){
+			return Db::Query('
+				select b.*
+				from Users u
+				inner join Benefits b using (UserId)
+				where u.Email = ?
+			', [$identifier], Benefits::class)[0] ?? null;
+		}
+
+		return self::GetByApiKey($identifier);
+	}
+
+	/**
 	 * Get the current benefits for the account that owns an enabled API key.
 	 */
 	public static function GetByApiKey(?string $apiKey): ?Benefits{

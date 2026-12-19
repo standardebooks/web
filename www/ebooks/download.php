@@ -10,7 +10,7 @@
  * - The user is logged in.
  * - The `hide-donation-messages` cookie is true and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
  * - The `download-count` cookie is greater than four and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
- * - The `identifier` matches an email address or API key for an account with `CanAccessFeeds`.
+ * - The Basic Auth username or `identifier` query parameter matches an email address or API key for an account with `CanAccessFeeds`.
  * - The `download-token` is valid for the requested file.
  */
 
@@ -21,13 +21,14 @@ $ebook = null;
 $downloadUrl = null;
 $downloadCount = Http::$Request->Cookies->Get('download-count', 'int') ?? 0;
 
-$hasEligibleIdentifier = Feed::IdentifierCanAccessFeeds(Http::$Request->QueryString->Get('identifier'));
+$identifier = Http::$Request->Username ?? Http::$Request->UriQueryString->Get('identifier');
+$hasEligibleIdentifier = Feed::IdentifierCanAccessFeeds($identifier);
 
 try{
 	/** @var non-falsy-string $urlPath Contains the portion of the URL (without query string) that comes after `https://standardebooks.org/ebooks/`. */
 	$urlPath = Http::$Request->QueryString->Get('url-path') ?? null;
-	$identifier = EBOOKS_IDENTIFIER_PREFIX . $urlPath;
-	$ebook = Ebook::GetByIdentifier($identifier);
+	$ebookIdentifier = EBOOKS_IDENTIFIER_PREFIX . $urlPath;
+	$ebook = Ebook::GetByIdentifier($ebookIdentifier);
 
 	if($ebook->IsPlaceholder()){
 		throw new Exceptions\FileInvalidException();

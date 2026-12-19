@@ -40,9 +40,9 @@ try{
 		$isUserAgentAllowed = Feed::IsUserAgentAllowed(Http::$Request->Headers['user-agent'] ?? null);
 
 		if($isOpds || $isOnix || !$isUserAgentAllowed){
-			$username = Http::$Request->Username;
-			if(Feed::IdentifierCanAccessFeeds($username)){
-				$identifier = $username;
+			$identifier = Http::$Request->Username ?? Http::$Request->UriQueryString->Get('identifier');
+			if(!Feed::IdentifierCanAccessFeeds($identifier)){
+				$identifier = null;
 			}
 		}
 
