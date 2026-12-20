@@ -10,6 +10,7 @@ use function Safe\preg_replace;
  * @method static string AtomFeed(string $id, string $url, string $title, ?string $subtitle = null, DateTimeImmutable $updated, array<Ebook> $entries)
  * @method static string AtomFeedEntry(Ebook $entry)
  * @method static string BlogPostForm(BlogPost $blogPost, ?string $userIdentifier, ?string $ebookIdentifiers, bool $hasHeroImage, $isEditForm = false, $stagedImageToken = null)
+ * @method static string ApiKeysTable(array<ApiKey> $apiKeys, bool $showDetails = false)
  * @method static string BulkDownloadTable(string $label, array<BulkDownloadCollection> $bulkDownloadCollections)
  * @method static string CollectionMembershipFieldset(int $index, ?CollectionMembership $collectionMembership)
  * @method static string ContributeAlert()

@@ -16,34 +16,48 @@ dl > dd.id{
 	overflow-wrap: anywhere;
 }
 
-.api-keys td:first-child{
+.api-keys{
+	width: fit-content;
+}
+
+.api-keys td:is(.user, .key, .notes){
 	white-space: normal;
+	text-align: left;
+}
+
+.api-keys td.key{
 	overflow-wrap: anywhere;
 }
 
-.api-keys form{
-	display: inline;
-}
+@media(width > 1250px){
+	.api-keys{
+		table-layout: fixed;
+	}
 
-.api-keys button{
-	all: unset;
-	color: inherit;
-	cursor: pointer;
-	outline: 0;
-	text-decoration: underline;
-}
+	main > section.narrow > .api-keys:has(th.user){
+		max-width: 50rem;
+	}
 
-.api-keys button:hover{
-	background-color: transparent;
-	color: var(--link-highlight);
-}
+	.api-keys th{
+		box-sizing: border-box;
+	}
 
-.api-keys button:focus{
-	outline: 1px dashed var(--input-outline);
-}
+	.api-keys th:is(.user, .notes){
+		width: 14%;
+	}
 
-.api-keys button:focus-visible{
-	outline-offset: 1px;
+	.api-keys th.created{
+		width: 7rem;
+	}
+
+	.api-keys th:is(.enabled, :last-child){
+		width: 5rem;
+	}
+
+	.api-keys td:is(.user, .notes){
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 }
 
 :is(.payments, .subscriptions, .api-keys){
@@ -90,8 +104,9 @@ main > section.narrow > table.local-payments{
 	width: auto;
 }
 
-:is(.payments, .subscriptions, .api-keys) td:nth-child(2),
-:is(.payments, .subscriptions, .api-keys) td:nth-child(3){
+:is(.payments, .subscriptions) td:nth-child(2),
+:is(.payments, .subscriptions) td:nth-child(3),
+.api-keys td:is(.created, .enabled){
 	text-align: center;
 }
 
@@ -195,8 +210,9 @@ p:has(+ .benefits-list){
 		padding-bottom: 1rem;
 	}
 
-	:is(.payments, .subscriptions, .api-keys) tbody td:nth-child(2),
-	:is(.payments, .subscriptions, .api-keys) tbody td:nth-child(3){
+	:is(.payments, .subscriptions) tbody td:nth-child(2),
+	:is(.payments, .subscriptions) tbody td:nth-child(3),
+	.api-keys tbody td:is(.created, .enabled){
 		text-align: left;
 	}
 
@@ -255,16 +271,25 @@ p:has(+ .benefits-list){
 		content: 'ID: ';
 	}
 
-	.api-keys tbody td:first-child::before{
+	.api-keys tbody td.user::before{
+		content: 'User: ';
+	}
+
+	.api-keys tbody td.key::before{
 		content: 'API key: ';
 	}
 
-	:is(.subscriptions, .api-keys) tbody td:nth-child(2)::before{
+	.subscriptions tbody td:nth-child(2)::before,
+	.api-keys tbody td.created::before{
 		content: 'Created: ';
 	}
 
-	.api-keys tbody td:nth-child(3)::before{
+	.api-keys tbody td.enabled::before{
 		content: 'Enabled? ';
+	}
+
+	.api-keys tbody td.notes:not(:empty)::before{
+		content: 'Notes: ';
 	}
 
 	.subscriptions tbody td:nth-child(3):not(:empty)::before{
@@ -287,8 +312,7 @@ p:has(+ .benefits-list){
 		content: 'Processor ID: ';
 	}
 
-	.subscriptions tbody td:last-child:has(a)::before,
-	.api-keys tbody td:last-child::before{
+	:is(.subscriptions, .api-keys) tbody td:last-child:has(a)::before{
 		content: 'Actions: ';
 	}
 
@@ -298,6 +322,9 @@ p:has(+ .benefits-list){
 
 	:is(.subscriptions, .api-keys) tbody td:last-child{
 		white-space: normal;
+	}
+
+	.subscriptions tbody td:last-child{
 		overflow-wrap: anywhere;
 	}
 }
