@@ -23,6 +23,8 @@ try{
 	$identifier = Http::$Request->QueryString->Get('user-identifier');
 	$isCreated = Http::$Request->Session->Get('user/create/is-created', 'bool') ?? false;
 	$isSaved = Http::$Request->Session->Get('user/edit/is-saved', 'bool') ?? false;
+	$isApiKeyCreated = Http::$Request->Session->Get('api-key/create/is-created', 'bool') ?? false;
+	$apiKeyEnabled = Http::$Request->Session->Get('api-key/edit/is-enabled', 'bool');
 	$isPatronCreated = Http::$Request->Session->Get('patron/create/is-created', 'bool') ?? false;
 	$isSubscriptionCanceled = Http::$Request->Session->Get('subscription/delete/is-deleted', 'bool') ?? false;
 	$isSubscriptionEdited = Http::$Request->Session->Get('subscription/edit/is-edited', 'bool') ?? false;
@@ -51,7 +53,7 @@ try{
 	}
 
 	// Clear one-time status messages after reading them.
-	if($isCreated || $isSaved || $isPatronCreated || $isSubscriptionCanceled || $isSubscriptionEdited){
+	if($isCreated || $isSaved || $isApiKeyCreated || $apiKeyEnabled !== null || $isPatronCreated || $isSubscriptionCanceled || $isSubscriptionEdited){
 		session_unset();
 	}
 
@@ -196,6 +198,9 @@ catch(Exceptions\PermissionsInvalidException){
 				<? if(!$hasActivePatron){ ?>
 					<li><a href="<?= $user->Url ?>/patrons/new">Make Patron</a></li>
 				<? } ?>
+				<? if(Session::$User->Benefits->CanEditUsers){ ?>
+					<li><a href="<?= $user->Url ?>/api-keys/new">Add API key</a></li>
+				<? } ?>
 				<? if($user->Benefits->CanManageProjects || $user->Benefits->CanReviewProjects){ ?>
 					<li><a href="<?= $user->Url ?>/projects">Projects overseeing</a></li>
 				<? } ?>
@@ -207,6 +212,16 @@ catch(Exceptions\PermissionsInvalidException){
 
 			<? if($isCreated){ ?>
 				<p class="message success">User created!</p>
+			<? } ?>
+
+			<? if($isApiKeyCreated){ ?>
+				<p class="message success">API key created!</p>
+			<? } ?>
+
+			<? if($apiKeyEnabled === true){ ?>
+				<p class="message success">API key enabled!</p>
+			<? }elseif($apiKeyEnabled === false){ ?>
+				<p class="message success">API key disabled!</p>
 			<? } ?>
 
 			<? if($isPatronCreated){ ?>
@@ -237,16 +252,27 @@ catch(Exceptions\PermissionsInvalidException){
 					<thead>
 						<tr>
 							<th scope="col">API key</th>
-							<th scope="col">Status</th>
 							<th scope="col">Created</th>
+							<th scope="col">Enabled?</th>
+							<th scope="col">Actions</th>
 						</tr>
 					</thead>
 					<tbody>
 						<? foreach($apiKeys as $apiKey){ ?>
 							<tr>
 								<td><?= Formatter::EscapeHtml($apiKey->ApiKey) ?></td>
-								<td><? if($apiKey->IsEnabled){ ?>Enabled<? }else{ ?>Disabled<? } ?></td>
-									<td><time datetime="<?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::Html->value) ?>"><?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::ShortDate->value) ?></time></td>
+								<td><time datetime="<?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::Html->value) ?>"><?= $apiKey->CreatedAt->format(Enums\DateTimeFormat::ShortDate->value) ?></time></td>
+								<td><? if($apiKey->IsEnabled){ ?>☑<? }else{ ?>☐<? } ?></td>
+								<td>
+									<form method="<?= Enums\HttpMethod::Post->value ?>" action="<?= $user->Url ?>/api-keys/<?= rawurlencode($apiKey->ApiKey) ?>">
+										<input type="hidden" name="_method" value="<?= Enums\HttpMethod::Patch->value ?>" />
+										<? if($apiKey->IsEnabled){ ?>
+										<button name="api-key-is-enabled" value="false">Disable</button>
+										<? }else{ ?>
+										<button name="api-key-is-enabled" value="true">Enable</button>
+										<? } ?>
+									</form>
+								</td>
 							</tr>
 						<? } ?>
 					</tbody>

@@ -16,24 +16,37 @@ dl > dd.id{
 	overflow-wrap: anywhere;
 }
 
-.api-keys{
-	width: auto;
-}
-
-.api-keys td{
-	white-space: normal;
-}
-
 .api-keys td:first-child{
+	white-space: normal;
 	overflow-wrap: anywhere;
 }
 
-.api-keys time{
-	width: auto;
-	margin: 0;
+.api-keys form{
+	display: inline;
 }
 
-:is(.payments, .subscriptions){
+.api-keys button{
+	all: unset;
+	color: inherit;
+	cursor: pointer;
+	outline: 0;
+	text-decoration: underline;
+}
+
+.api-keys button:hover{
+	background-color: transparent;
+	color: var(--link-highlight);
+}
+
+.api-keys button:focus{
+	outline: 1px dashed var(--input-outline);
+}
+
+.api-keys button:focus-visible{
+	outline-offset: 1px;
+}
+
+:is(.payments, .subscriptions, .api-keys){
 	margin-top: 1rem;
 }
 
@@ -50,13 +63,13 @@ main > section.narrow > table.local-payments{
 	align-self: center;
 }
 
-:is(.payments, .subscriptions) thead th{
+:is(.payments, .subscriptions, .api-keys) thead th{
 	font-weight: normal;
 	font-style: italic;
 	text-align: center;
 }
 
-:is(.payments, .subscriptions) tbody td:first-child{
+:is(.payments, .subscriptions, .api-keys) tbody td:first-child{
 	font-weight: normal;
 }
 
@@ -68,21 +81,21 @@ main > section.narrow > table.local-payments{
 	width: auto;
 }
 
-:is(.payments, .subscriptions) time{
+:is(.payments, .subscriptions, .api-keys) time{
 	color: var(--body-text);
 }
 
-:is(.payments, .subscriptions) td + td{
+:is(.payments, .subscriptions, .api-keys) td + td{
 	text-align: right;
 	width: auto;
 }
 
-:is(.payments, .subscriptions) td:nth-child(2),
-:is(.payments, .subscriptions) td:nth-child(3){
+:is(.payments, .subscriptions, .api-keys) td:nth-child(2),
+:is(.payments, .subscriptions, .api-keys) td:nth-child(3){
 	text-align: center;
 }
 
-:is(.payments, .subscriptions) td:last-child{
+:is(.payments, .subscriptions, .api-keys) td:last-child{
 	text-align: left;
 	white-space: nowrap;
 }
@@ -109,7 +122,7 @@ p:has(+ .benefits-list){
 	text-align: left;
 }
 
-:is(.payments, .subscriptions) tbody time{
+:is(.payments, .subscriptions, .api-keys) tbody time{
 	width: auto;
 	margin: auto;
 }
@@ -127,33 +140,33 @@ p:has(+ .benefits-list){
 }
 
 @media(max-width: 1250px){
-	:is(.payments, .subscriptions),
-	:is(.payments, .subscriptions) tbody,
-	:is(.payments, .subscriptions) tr{
+	:is(.payments, .subscriptions, .api-keys),
+	:is(.payments, .subscriptions, .api-keys) tbody,
+	:is(.payments, .subscriptions, .api-keys) tr{
 		display: block;
 	}
 
-	:is(.payments, .subscriptions) thead{
+	:is(.payments, .subscriptions, .api-keys) thead{
 		display: none;
 	}
 
-	:is(.payments, .subscriptions) tbody tr:not([class]):hover > *{
+	:is(.payments, .subscriptions, .api-keys) tbody tr:not([class]):hover > *{
 		background: unset;
 	}
 
-	:is(.payments, .subscriptions) tbody td{
+	:is(.payments, .subscriptions, .api-keys) tbody td{
 		display: block;
 		text-align: left;
 		padding: 0;
 	}
 
-	:is(.payments, .subscriptions) tbody td::before{
+	:is(.payments, .subscriptions, .api-keys) tbody td::before{
 		display: inline;
 		font-weight: bold;
 		font-style: normal;
 	}
 
-	:is(.payments, .subscriptions) tbody td + td:not(:empty){
+	:is(.payments, .subscriptions, .api-keys) tbody td + td:not(:empty){
 		margin-top: 1rem;
 	}
 
@@ -161,29 +174,29 @@ p:has(+ .benefits-list){
 		display: none;
 	}
 
-	:is(.payments, .subscriptions) tbody td:first-child{
+	:is(.payments, .subscriptions, .api-keys) tbody td:first-child{
 		padding-top: 2rem;
 	}
 
-	:is(.payments, .subscriptions) tbody tr:first-child td:first-child{
+	:is(.payments, .subscriptions, .api-keys) tbody tr:first-child td:first-child{
 		padding-top: 0;
 	}
 
-	:is(.payments, .subscriptions) tbody td + td{
+	:is(.payments, .subscriptions, .api-keys) tbody td + td{
 		border-top: none;
 	}
 
-	:is(.payments, .subscriptions) tbody tr + tr td:first-child{
+	:is(.payments, .subscriptions, .api-keys) tbody tr + tr td:first-child{
 		padding-top: 1rem;
 		border-top-color: #000;
 	}
 
-	:is(.payments, .subscriptions) tbody tr:not(:last-child){
+	:is(.payments, .subscriptions, .api-keys) tbody tr:not(:last-child){
 		padding-bottom: 1rem;
 	}
 
-	:is(.payments, .subscriptions) tbody td:nth-child(2),
-	:is(.payments, .subscriptions) tbody td:nth-child(3){
+	:is(.payments, .subscriptions, .api-keys) tbody td:nth-child(2),
+	:is(.payments, .subscriptions, .api-keys) tbody td:nth-child(3){
 		text-align: left;
 	}
 
@@ -242,8 +255,16 @@ p:has(+ .benefits-list){
 		content: 'ID: ';
 	}
 
-	.subscriptions tbody td:nth-child(2)::before{
+	.api-keys tbody td:first-child::before{
+		content: 'API key: ';
+	}
+
+	:is(.subscriptions, .api-keys) tbody td:nth-child(2)::before{
 		content: 'Created: ';
+	}
+
+	.api-keys tbody td:nth-child(3)::before{
+		content: 'Enabled? ';
 	}
 
 	.subscriptions tbody td:nth-child(3):not(:empty)::before{
@@ -266,7 +287,8 @@ p:has(+ .benefits-list){
 		content: 'Processor ID: ';
 	}
 
-	.subscriptions tbody td:last-child:has(a)::before{
+	.subscriptions tbody td:last-child:has(a)::before,
+	.api-keys tbody td:last-child::before{
 		content: 'Actions: ';
 	}
 
@@ -274,14 +296,14 @@ p:has(+ .benefits-list){
 		display: inline;
 	}
 
-	.subscriptions tbody td:last-child{
+	:is(.subscriptions, .api-keys) tbody td:last-child{
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
 }
 
 @media(max-width: 500px){
-	:is(.payments, .subscriptions) tbody td::before{
+	:is(.payments, .subscriptions, .api-keys) tbody td::before{
 		display: block;
 	}
 }
