@@ -206,7 +206,7 @@
 	<span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"act-1"</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"chapter"</span><span class="p">&gt;</span>
 		<span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>
 			<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"label"</span><span class="p">&gt;</span>Act<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-			<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+			<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
 		<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
 		<span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"scene-1-1"</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:scene"</span><span class="p">&gt;</span>
 			...
@@ -233,14 +233,14 @@
 				<figure class="wrong html full">
 <code class="html full"><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"label"</span><span class="p">&gt;</span>Scene<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
 <span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>London. The Queen’s apartments.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span></code>
 				</figure>
 				<figure class="corrected html full">
 <code class="html full"><span class="p">&lt;</span><span class="nt">h3</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"label"</span><span class="p">&gt;</span>Scene<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+	<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
 <span class="p">&lt;/</span><span class="nt">h3</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>London. The <span class="p">&lt;</span><span class="nt">b</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:persona"</span><span class="p">&gt;</span>Queen’s<span class="p">&lt;/</span><span class="nt">b</span><span class="p">&gt;</span> apartments.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span></code>
 				</figure>

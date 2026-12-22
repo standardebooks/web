@@ -91,7 +91,7 @@
 			<span class="p">&lt;</span><span class="nt">header</span><span class="p">&gt;</span>
 				<span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>
 					<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"label"</span><span class="p">&gt;</span>Book<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-					<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+					<span class="p">&lt;</span><span class="nt">span</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal z3998:roman"</span><span class="p">&gt;</span>I<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
 				<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
 				<span class="p">&lt;</span><span class="nt">p</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"bridgehead"</span><span class="p">&gt;</span>The Trojans, after a seven years’ voyage...<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
 			<span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
@@ -262,7 +262,7 @@ v####This line is at i3.
 				<figure class="html full">
 <code class="html full"><span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"stanza-5"</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">header</span><span class="p">&gt;</span>
-		<span class="p">&lt;</span><span class="nt">p</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal z3998:roman"</span><span class="p">&gt;</span>V<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+		<span class="p">&lt;</span><span class="nt">p</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal z3998:roman"</span><span class="p">&gt;</span>V<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
 	<span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
 		<span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>...<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
@@ -271,7 +271,7 @@ v####This line is at i3.
 ...
 <span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"stanza-256"</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">header</span><span class="p">&gt;</span>
-		<span class="p">&lt;</span><span class="nt">p</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"ordinal"</span><span class="p">&gt;</span>256<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+		<span class="p">&lt;</span><span class="nt">p</span> <span class="na">epub:type</span><span class="o">=</span><span class="s">"z3998:ordinal"</span><span class="p">&gt;</span>256<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
 	<span class="p">&lt;/</span><span class="nt">header</span><span class="p">&gt;</span>
 	<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
 		<span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>...<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
