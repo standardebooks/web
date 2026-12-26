@@ -19,7 +19,10 @@ try{
 		$identifier = null;
 	}
 
-	Feed::RequireAccess($identifier !== null);
+	// Certain user agents may bypass login entirely.
+	if(!Feed::IsUserAgentAllowed(Http::$Request->Headers['user-agent'] ?? null)){
+		Feed::RequireAccess($identifier !== null);
+	}
 
 	if($perPage <= 0 || $perPage > RESULTS_MAX_PER_PAGE){
 		$perPage = EBOOKS_PER_PAGE;
