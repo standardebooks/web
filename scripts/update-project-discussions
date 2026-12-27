@@ -86,7 +86,14 @@ if($rebuildDiscussionMessages){
 $emailMessageIds = [];
 
 try{
-	$mailbox = new PhpImap\Mailbox('{imappro.zoho.com:993/imap/ssl}INBOX', $username, $password);
+	$mailbox = new class('{imappro.zoho.com:993/imap/ssl}INBOX', $username, $password) extends PhpImap\Mailbox{
+		/**
+		 * Skip the overview requests because the importer does not use message flags.
+		 */
+		public function flagIsSet(int $mailId, string $flag): bool{
+			return false;
+		}
+	};
 	$mailbox->setExpungeOnDisconnect(false);
 
 	// See <https://php.net/manual/en/function.imap-search.php>.
