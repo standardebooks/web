@@ -3,7 +3,9 @@
 use Safe\DateTimeImmutable;
 use function Safe\preg_match;
 
-class EbookDownload extends EbookAsset{
+class EbookDownload{
+	use Traits\Sign;
+
 	public int $EbookId;
 	public DateTimeImmutable $CreatedAt;
 	public ?string $IpAddress;
@@ -27,7 +29,7 @@ class EbookDownload extends EbookAsset{
 	/**
 	 * Create a short-lived token for the donation page's automatic ebook download.
 	 *
-	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If the signing key is missing or invalid.
+	 * @throws Exceptions\SigningKeyInvalidException If the signing key is missing or invalid.
 	 */
 	public static function CreateToken(string $downloadUrl): string{
 		$expiresAt = (string)(NOW->getTimestamp() + self::TOKEN_LIFETIME_SECONDS);
@@ -37,7 +39,7 @@ class EbookDownload extends EbookAsset{
 	/**
 	 * Check whether the token permits an immediate download of this ebook file.
 	 *
-	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If a current token needs verification and the signing key is missing or invalid.
+	 * @throws Exceptions\SigningKeyInvalidException If a current token needs verification and the signing key is missing or invalid.
 	 */
 	public static function IsTokenValid(?string $token, string $downloadUrl): bool{
 		if($token === null || !preg_match('/\A([0-9]{1,12})\.([a-f0-9]{64})\z/', $token, $matches)){

@@ -1,7 +1,10 @@
 <?
 use Safe\DateTimeImmutable;
+use function Safe\preg_match;
 
 class Session{
+	use Traits\Sign;
+
 	public static ?User $User = null;
 
 	public int $UserId;
@@ -44,6 +47,35 @@ class Session{
 
 		setcookie('sessionid', '', ['expires' => 1, 'path' => '/', 'domain' => SITE_DOMAIN, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
 		self::$User = null;
+	}
+
+	/**
+	 * Set an integer cookie with a signature covering its name, value, and expiration.
+	 *
+	 * @throws Exceptions\SigningKeyInvalidException If the signing key is missing or invalid.
+	 */
+	public static function SetSignedCookie(string $name, int $value, DateTimeImmutable $expiration): void{
+		$expiresAt = $expiration->getTimestamp();
+		$signature = self::Sign($name . '|' . $value . '|' . $expiresAt);
+		setcookie($name, $value . '-' . $expiresAt . '-' . $signature, ['expires' => $expiresAt, 'path' => '/', 'domain' => SITE_DOMAIN, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+	}
+
+	/**
+	 * Return the signed cookie value as a string, or null if the cookie is missing, expired, or invalid.
+	 *
+	 * @throws Exceptions\SigningKeyInvalidException If a current cookie needs verification and the signing key is missing or invalid.
+	 */
+	public static function GetSignedCookie(string $name): ?string{
+		$cookie = Http::$Request->Cookies->Get($name);
+		if($cookie === null || !preg_match('/\A([0-9]{1,10})-([0-9]{1,12})-([a-f0-9]{64})\z/', $cookie, $matches)){
+			return null;
+		}
+
+		if((int)$matches[2] <= NOW->getTimestamp() || !hash_equals(self::Sign($name . '|' . $matches[1] . '|' . $matches[2]), $matches[3])){
+			return null;
+		}
+
+		return $matches[1];
 	}
 
 	private static function SetSessionCookie(string $sessionId): void{

@@ -8,18 +8,16 @@
  *
  * For an available file, a request that passes any applicable rate-limit checks skips the donation page if any of these conditions apply.
  * - The user is logged in.
- * - The `hide-donation-messages` cookie is true and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
- * - The `download-count` cookie is greater than four and the HTTP referrer is on `standardebooks.org` or one of its subdomains.
+ * - The signed `hide-donation-messages` cookie is valid and the HTTP referrer is on the site domain or one of its subdomains.
+ * - The signed `download-count` cookie is greater than four and the HTTP referrer is on the site domain or one of its subdomains.
  * - The Basic Auth username or `identifier` query parameter matches an email address or API key for an account with `CanAccessFeeds`.
  * - The `download-token` is valid for the requested file.
  */
 
-use Safe\DateTimeImmutable;
 use Uri\Rfc3986\Uri;
 
 $ebook = null;
 $downloadUrl = null;
-$downloadCount = Http::$Request->Cookies->Get('download-count', 'int') ?? 0;
 
 $identifier = Http::$Request->Username ?? Http::$Request->UriQueryString->Get('identifier');
 $hasEligibleIdentifier = Feed::IdentifierCanAccessFeeds($identifier);
@@ -86,13 +84,20 @@ try{
 	// A valid continuation token lets the donation page start the download even without cookies.
 	$hasValidDownloadToken = EbookDownload::IsTokenValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
 
-	$hasDownloadCookie = (Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) || $downloadCount > 4;
 	$hasCookieExemption = false;
-	$referrer = Http::$Request->Headers['referer'] ?? null;
-	if($hasDownloadCookie && $referrer !== null){
-		$referrerUrl = Uri::parse($referrer);
-		$referrerHost = $referrerUrl?->getHost() ?? '';
-		$hasCookieExemption = $referrerHost === 'standardebooks.org' || str_ends_with($referrerHost, '.standardebooks.org');
+	if(!isset(Session::$User) && !$hasEligibleIdentifier){
+		$downloadCount = (int)Session::GetSignedCookie('download-count');
+		$referrer = Http::$Request->Headers['referer'] ?? null;
+		if($referrer !== null && ($downloadCount > 4 || Session::GetSignedCookie('hide-donation-messages') === '1')){
+			$referrerUrl = Uri::parse($referrer);
+			$referrerHost = $referrerUrl?->getHost() ?? '';
+			$hasCookieExemption = $referrerHost === SITE_DOMAIN || str_ends_with($referrerHost, '.' . SITE_DOMAIN);
+		}
+
+		// Count the authorized file request only when the reader follows the thank-you page's download link.
+		if($hasValidDownloadToken && Http::$Request->RawMethod === Enums\HttpMethod::Get){
+			Session::SetSignedCookie('download-count', $downloadCount + 1, NOW->modify('+2 weeks'));
+		}
 	}
 
 	if(isset(Session::$User) || $hasCookieExemption || $hasEligibleIdentifier || $hasValidDownloadToken){
@@ -119,10 +124,6 @@ try{
 	}
 
 	$downloadUrl .= '?download-token=' . EbookDownload::CreateToken($downloadUrl);
-
-	// Increment local download count, expires in 2 weeks.
-	$downloadCount++;
-	setcookie('download-count', (string)$downloadCount, ['expires' => intval((new DateTimeImmutable('+2 week'))->format(Enums\DateTimeFormat::UnixTimestamp->value)), 'path' => '/', 'domain' => SITE_DOMAIN, 'secure' => true, 'httponly' => false, 'samesite' => 'Lax']);
 }
 catch(Exceptions\FileInvalidException | Exceptions\EbookNotFoundException){
 	Template::ExitWithCode(Enums\HttpCode::NotFound);

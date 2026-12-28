@@ -13,7 +13,7 @@ $isDonationDriveActive = Db::QueryBool('
 if(
 	Session::$User !== null // If a user is logged in.
 	||
-	(Http::$Request->Cookies->Get('hide-donation-messages', 'bool') ?? false) // If the user recently donated.
+	Session::GetSignedCookie('hide-donation-messages') === '1' // If the user recently donated.
 	||
 	$isDonationDriveActive  // There is a currently-running donation drive.
 	||

@@ -2,14 +2,16 @@
 use function Safe\preg_match;
 use function Safe\preg_replace_callback;
 
-final class EbookCoverImage extends EbookAsset{
+final class EbookCoverImage{
+	use Traits\Sign;
+
 	private const IMAGE_PATH_PATTERN = '[a-z0-9_-]+/[a-f0-9]{40}/cover(?:@2x)?\.jpg';
 	private const COVER_URL_PREFIX = '/newsletter-mailings/covers/';
 
 	/**
 	 * Replace local ebook cover image sources with signed URLs in the email HTML.
 	 *
-	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If a cover URL needs signing and the signing key is missing or invalid.
+	 * @throws Exceptions\SigningKeyInvalidException If a cover URL needs signing and the signing key is missing or invalid.
 	 */
 	public static function SignImageUrls(string $html): string{
 		$origins = '(?:' . preg_quote(SITE_URL, '~') . '|' . preg_quote(EBOOKS_IDENTIFIER_ROOT, '~') . ')?';
@@ -24,7 +26,7 @@ final class EbookCoverImage extends EbookAsset{
 	 *
 	 * @throws Exceptions\FileInvalidException If the URL does not identify a supported cover file.
 	 * @throws Exceptions\PermissionsInvalidException If the signature does not match the cover.
-	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If the signing key is missing or invalid.
+	 * @throws Exceptions\SigningKeyInvalidException If the signing key is missing or invalid.
 	 */
 	public static function ResolveImagePath(string $urlPath): string{
 		if(!preg_match('~\A' . self::COVER_URL_PREFIX . '([a-f0-9]{64})/(' . self::IMAGE_PATH_PATTERN . ')\z~', $urlPath, $matches)){
@@ -41,7 +43,7 @@ final class EbookCoverImage extends EbookAsset{
 	/**
 	 * Sign the versioned cover path for use in newsletters without an expiry.
 	 *
-	 * @throws Exceptions\EbookDownloadSigningKeyInvalidException If the signing key is missing or invalid.
+	 * @throws Exceptions\SigningKeyInvalidException If the signing key is missing or invalid.
 	 */
 	private static function SignNewsletterPath(string $path): string{
 		return self::Sign('newsletter-cover|' . $path);

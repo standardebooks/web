@@ -3,7 +3,6 @@
  * GET		/donations/thanks
  */
 
-use Safe\DateTimeImmutable;
 use function Safe\file_get_contents;
 
 $isPatronsCircleMembership = false;
@@ -18,11 +17,9 @@ if($checkoutSessionId !== null){
 		$lineItems = $checkoutSession->line_items;
 		$isPatronsCircleMembership = $lineItems !== null && !$lineItems->has_more && sizeof($lineItems->data) === 1 && $lineItems->data[0]->price?->product === STRIPE_PATRONS_CIRCLE_PRODUCT_ID;
 
-		// Hide general donation messages for one month after a donation or subscription checkout.
-		setcookie('hide-donation-messages', 'true', ['expires' => intval((new DateTimeImmutable('+1 month'))->format(Enums\DateTimeFormat::UnixTimestamp->value)), 'path' => '/', 'domain' => SITE_DOMAIN, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
-
 		// Verify the completed purchase with Stripe before creating a login session.
 		if($checkoutSession->status === 'complete' && $checkoutSession->payment_status === 'paid'){
+			Session::SetSignedCookie('hide-donation-messages', 1, NOW->modify('+1 month'));
 			$customer = $checkoutSession->customer;
 
 			if($customer instanceof \Stripe\Customer && $customer->email !== null){
