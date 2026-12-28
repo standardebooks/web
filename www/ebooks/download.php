@@ -81,7 +81,7 @@ try{
 		}
 	}
 
-	// A valid continuation token lets the donation page start the download even without cookies.
+	// A valid continuation token lets the donation page start the download.
 	$hasValidDownloadToken = EbookDownload::IsTokenValid(Http::$Request->QueryString->Get('download-token'), $downloadUrl);
 
 	$hasCookieExemption = false;
@@ -120,6 +120,12 @@ try{
 		header('x-sendfile: ' . $downloadPath);
 		header('content-type: ' . $format->GetMimeType());
 		header('content-disposition: attachment; filename="' . basename($downloadPath) . '"');
+		exit();
+	}
+
+	// Verify the reader before issuing the thank-you page's short-lived download token.
+	if(Session::GetSignedCookie('is-human') !== 'true'){
+		header('location: /human-verifications/new?redirect=' . rawurlencode($downloadUrl));
 		exit();
 	}
 

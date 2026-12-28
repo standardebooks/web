@@ -50,11 +50,12 @@ class Session{
 	}
 
 	/**
-	 * Set an integer cookie with a signature covering its name, value, and expiration.
+	 * Set a cookie with a signature covering its name, value, and expiration.
 	 *
+	 * @param int|'true' $value
 	 * @throws Exceptions\SigningKeyInvalidException If the signing key is missing or invalid.
 	 */
-	public static function SetSignedCookie(string $name, int $value, DateTimeImmutable $expiration): void{
+	public static function SetSignedCookie(string $name, int|string $value, DateTimeImmutable $expiration): void{
 		$expiresAt = $expiration->getTimestamp();
 		$signature = self::Sign($name . '|' . $value . '|' . $expiresAt);
 		setcookie($name, $value . '-' . $expiresAt . '-' . $signature, ['expires' => $expiresAt, 'path' => '/', 'domain' => SITE_DOMAIN, 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
@@ -67,7 +68,7 @@ class Session{
 	 */
 	public static function GetSignedCookie(string $name): ?string{
 		$cookie = Http::$Request->Cookies->Get($name);
-		if($cookie === null || !preg_match('/\A([0-9]{1,10})-([0-9]{1,12})-([a-f0-9]{64})\z/', $cookie, $matches)){
+		if($cookie === null || !preg_match('/\A([0-9]{1,10}|true)-([0-9]{1,12})-([a-f0-9]{64})\z/', $cookie, $matches)){
 			return null;
 		}
 

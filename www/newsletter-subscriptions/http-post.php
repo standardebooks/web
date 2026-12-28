@@ -3,8 +3,6 @@
  * POST		/newsletter-subscriptions
  */
 
-use function Safe\get_cfg_var;
-use function Safe\json_decode;
 use function Safe\session_start;
 use function Safe\session_unset;
 use Ramsey\Uuid\Uuid;
@@ -44,12 +42,6 @@ try{
 		throw new Exceptions\NewsletterRequiredException();
 	}
 
-	$receivedCaptcha = Http::$Request->Body->Get('h-captcha-response') ?? '';
-
-	if($receivedCaptcha === ''){
-		throw new Exceptions\CaptchaInvalidException();
-	}
-
 	if(Http::$Request->RemoteAddress === null || Http::$Request->RemoteAddress->IsBanned() !== null){
 		http_response_code(Enums\HttpCode::SeeOther->value);
 		$_SESSION['newsletter-subscription/create/is-bot'] = true;
@@ -57,23 +49,7 @@ try{
 		exit();
 	}
 
-	// Verify the token with hCaptcha before creating subscriptions or sending email.
-	try{
-		$response = HttpRequest::Execute(Enums\HttpMethod::Post, 'https://api.hcaptcha.com/siteverify', [
-			'secret' => get_cfg_var('se.secrets.hcaptcha.secret_key'),
-			'sitekey' => get_cfg_var('se.secrets.hcaptcha.site_key'),
-			'response' => $receivedCaptcha,
-			'remoteip' => (string)Http::$Request->RemoteAddress
-		], followRedirects: false);
-		$verification = json_decode($response->Body);
-	}
-	catch(Exceptions\HttpRequestException | Safe\Exceptions\JsonException){
-		throw new Exceptions\CaptchaInvalidException();
-	}
-
-	if($response->HttpCode !== Enums\HttpCode::Ok || !$verification instanceof \stdClass || ($verification->success ?? null) !== true){
-		throw new Exceptions\CaptchaInvalidException();
-	}
+	Captcha::Verify(Http::$Request->Body->Get('h-captcha-response') ?? '');
 
 	$user = new User();
 	$user->Uuid = $uuid->toString();

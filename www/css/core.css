@@ -2889,6 +2889,17 @@ form[action="/newsletter-subscriptions"] .h-captcha iframe{
 	display: block;
 }
 
+form[action="/human-verifications"]{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+}
+
+form[action="/human-verifications"] button{
+	margin-left: 0;
+}
+
 form fieldset ul{
 	list-style: none;
 }
