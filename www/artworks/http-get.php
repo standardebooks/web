@@ -63,6 +63,12 @@ catch(Exceptions\PermissionsInvalidException){
 		</nav>
 		<h1><?= Formatter::EscapeHtml($artwork->Name) ?></h1>
 
+		<? if($artwork->CanBeEditedBy(Session::$User)){ ?>
+			<ul role="menu">
+				<li><a href="<?= $artwork->EditUrl ?>">Edit artwork</a></li>
+			</ul>
+		<? } ?>
+
 		<?= Template::Error(exception: $exception) ?>
 
 		<? if($isSaved){ ?>
@@ -159,12 +165,6 @@ catch(Exceptions\PermissionsInvalidException){
 		<? if($artwork->Notes !== null){ ?>
 			<h2>Special notes</h2>
 			<?= $artwork->Notes->ToHtmlFragment() ?>
-		<? } ?>
-
-		<? if($artwork->CanBeEditedBy(Session::$User)){ ?>
-			<h2>Edit artwork</h2>
-			<p>An editor or the submitter may edit this artwork before it’s approved. Once it’s approved, it can no longer be edited.</p>
-			<p><a href="<?= $artwork->EditUrl ?>">Edit this artwork.</a></p>
 		<? } ?>
 
 		<? if($artwork->CanStatusBeChangedBy(Session::$User) || $artwork->CanEbookUrlBeChangedBy(Session::$User)){ ?>
