@@ -8,6 +8,7 @@
  *
  * For an available file, a request that passes any applicable rate-limit checks skips the donation page if any of these conditions apply.
  * - The user is logged in.
+ * - The user agent matches the feed allowlist.
  * - The signed `hide-donation-messages` cookie is valid and the HTTP referrer is on the site domain or one of its subdomains.
  * - The signed `download-count` cookie is greater than four and the HTTP referrer is on the site domain or one of its subdomains.
  * - The Basic Auth username or `identifier` query parameter matches an email address or API key for an account with `CanAccessFeeds`.
@@ -100,7 +101,7 @@ try{
 		}
 	}
 
-	if(isset(Session::$User) || $hasCookieExemption || $hasEligibleIdentifier || $hasValidDownloadToken){
+	if(isset(Session::$User) || $hasCookieExemption || $hasEligibleIdentifier || $hasValidDownloadToken || Feed::IsUserAgentAllowed($userAgent)){
 		// Download the file directly, without showing the thank you page.
 		$source = Enums\EbookDownloadSource::DownloadPage;
 		if($hasEligibleIdentifier || (!$hasValidDownloadToken && Http::$Request->QueryString->Get('source') === Enums\EbookDownloadSource::Feed->value)){
