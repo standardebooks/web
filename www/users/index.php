@@ -45,7 +45,7 @@ catch(Exceptions\PermissionsInvalidException){
 				<label>
 					<span>Identifier</span>
 					<span>Can be a user ID, email, UUID, or name.</span>
-					<input type="search" name="user-identifier" />
+					<input type="search" accesskey="/" name="user-identifier" />
 				</label>
 				<div class="footer">
 					<button>Go</button>

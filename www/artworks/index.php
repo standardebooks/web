@@ -139,7 +139,7 @@ catch(Exceptions\PageOutOfBoundsException $ex){
 		<form class="browse-artwork" action="/artworks" method="<?= Enums\HttpMethod::Get->value ?>" rel="search" role="search">
 			<label>
 				<span>Keywords</span>
-				<input type="search" name="query" value="<?= Formatter::EscapeHtml($query) ?>"/>
+				<input type="search" accesskey="/" name="query" value="<?= Formatter::EscapeHtml($query) ?>"/>
 			</label>
 			<label>
 				<span>Status</span>
