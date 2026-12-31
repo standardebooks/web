@@ -10,6 +10,7 @@
 			<p class="warning">Before you begin</p>
 			<p>We use Git to store the production and editorial history of all of our ebooks.</p>
 			<p>Maintaining a clean and orderly Git history is very important to the final ebook. You should commit early and often.</p>
+			<p>If you are working on your first project with the intent of submitting it to Standard Ebooks, you are required to follow the step by step guide as closely as possible. <strong>If you substantially deviate from the step by step guide during your first project, by combining steps or working on steps out of order, your manager or reviewer will ask you to restart the project from scratch.</strong></p>
 			<p>A single commit should only contain a single logical unit of work, like <code class="html">Typogrified text</code> or <code class="html">Fixed transcription typos</code>. Don’t cram a lot of different changes into a single commit because you forgot to commit early and often.</p>
 			<p>In particular, commits that contain editorial changes to the source text, like spelling changes, must have their commit message prefaced with <code class="html">[Editorial]</code> and must not contain any non-editorial changes.</p>
 			<p><strong>Do not mix editorial and non-editorial changes in a single commit.</strong> Commits are easy and free—it’s perfectly acceptable to have many very small commits, as long as each one is a single logical unit of work and doesn’t mix editorial and non-editorial changes.</p>
