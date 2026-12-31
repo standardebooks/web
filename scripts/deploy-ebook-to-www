@@ -471,8 +471,13 @@ do
 			mv "${workDir}"/single-page.xhtml "${workDir}"/src/epub/text/single-page.xhtml
 		fi
 
-		# Add viewport meta elements to all output.
-		find "${workDir}" \( -type d -name .git -prune \) -o -type f -name "*.xhtml" -print0 | xargs --null sed --in-place "s|</title>|</title>\n\t\t<meta content=\"width=device-width, initial-scale=1\" name=\"viewport\"/>|"
+		# Add viewport metadata and favicon links to all output.
+		find "${workDir}" \( -type d -name .git -prune \) -o -type f -name "*.xhtml" -print0 | xargs --null sed --in-place 's|</title>|</title>\
+		<meta content="width=device-width, initial-scale=1" name="viewport"/>\
+		<link href="https://standardebooks.org/images/favicons/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>\
+		<link href="https://standardebooks.org/images/favicons/favicon-64x64.png" rel="icon" sizes="64x64" type="image/png"/>\
+		<link href="https://standardebooks.org/images/favicons/favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>\
+		<link href="https://standardebooks.org/images/favicons/favicon-16x16.svg" rel="icon" sizes="16x16" type="image/svg+xml"/>|'
 
 		# Delete the contents of the old webdir.
 		rm --preserve-root --recursive --force "${webDir}"
