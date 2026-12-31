@@ -1,13 +1,22 @@
+<?
+$sponsors = [
+	['url' => 'https://elevenreader.io/standard-ebooks', 'logo' => 'elevenreader.svg', 'alt' => 'ElevenReader: Turn ebooks into audio'],
+	['url' => 'https://play.google.com/books', 'logo' => 'google-play-books.svg', 'alt' => 'Google Play Books: A global digital bookstore offering ebooks and audiobooks in more than 75 countries'],
+];
+shuffle($sponsors);
+?>
 	<footer>
 		<p class="sponsor-header">
 			<a href="/about#corporate-sponsors">Sponsored by</a>
 		</p>
 		<ul>
-			<li>
-				<a href="https://elevenreader.io/standard-ebooks">
-					<img src="/images/masthead/sponsors/elevenreader.svg" alt="ElevenReader: Turn ebooks into audio" />
-				</a>
-			</li>
+			<? foreach($sponsors as $sponsor){ ?>
+				<li>
+					<a href="<?= $sponsor['url'] ?>">
+						<img src="/images/masthead/sponsors/<?= $sponsor['logo'] ?>" alt="<?= $sponsor['alt'] ?>" />
+					</a>
+				</li>
+			<? } ?>
 		</ul>
 		<ul class="social-media">
 			<li>

@@ -1459,21 +1459,27 @@ body > footer p.sponsor-header + ul::after{
 	display: block;
 	margin: auto;
 	margin-bottom: 1rem;
-	padding-bottom: 1rem;
 	border-bottom: 1px dashed;
 	max-width: 50%;
 }
 
+body > footer p.sponsor-header + ul > li{
+	display: inline-block;
+	max-width: 100%;
+	padding: 0 1rem 1rem;
+	box-sizing: border-box;
+	vertical-align: middle;
+}
+
 body > footer p.sponsor-header + ul > li > a{
 	display: inline-block;
+	max-width: 100%;
 }
 
 body > footer p.sponsor-header + ul img{
-	height: 2.5rem;
-}
-
-body > footer p.sponsor-header + ul li:only-child img{
+	height: 1.75rem;
 	max-width: 100%;
+	object-fit: contain;
 }
 
 body > footer p.sponsor-header + ul li:only-child a:has(img[src$="elevenreader.svg"]){
@@ -2616,11 +2622,7 @@ h1 + ul.message,
 }
 
 .masthead ol.corporate a:focus{
-	outline: none;
-}
-
-.masthead ol.corporate a:focus p{
-	outline: 1px dashed var(--input-outline);
+	outline: 1px dotted var(--input-outline);
 }
 
 .masthead ol.donors.corporate{
@@ -2638,6 +2640,17 @@ h1 + ul.message,
 .masthead ol.donors.corporate li img{
 	max-height: 4rem;
 	height: 100%;
+}
+
+#corporate-sponsors ol.donors.corporate li:has(img:is([src$="/elevenreader.svg"], [src$="/google-play-books.svg"])){
+	flex-basis: 100%;
+	min-width: 0;
+}
+
+#corporate-sponsors ol.donors.corporate img[src$=".svg"]{
+	height: auto;
+	max-height: 90px;
+	box-sizing: border-box;
 }
 
 .masthead ol.donors.corporate p{

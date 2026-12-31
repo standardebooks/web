@@ -201,7 +201,13 @@ $anonymousPatronCount = Db::QueryInt('
 						</a>
 					</li>
 					<li>
-						<a href="https://bookshop.org">
+						<a href="https://play.google.com/books">
+							<img src="/images/masthead/sponsors/google-play-books.svg" class="no-border" alt="Google Play Books" />
+							<p>Google Play Books</p>
+						</a>
+					</li>
+					<li>
+						<a href="https://bookshop.org/">
 							<picture>
 								<source srcset="/images/masthead/sponsors/bookshop-org@2x.webp 2x, /images/masthead/sponsors/bookshop-org.webp 1x" type="image/webp"/>
 								<img src="/images/masthead/sponsors/bookshop-org@2x.webp" class="no-border" alt="Bookshop.org"/>
@@ -210,7 +216,13 @@ $anonymousPatronCount = Db::QueryInt('
 						</a>
 					</li>
 					<li>
-						<a href="https://www.scribophile.com">
+						<a href="https://readest.com/">
+							<img src="/images/masthead/sponsors/readest.svg" class="no-border" alt="Readest" />
+							<p>Readest</p>
+						</a>
+					</li>
+					<li>
+						<a href="https://www.scribophile.com/">
 							<img src="/images/masthead/sponsors/scribophile.svg" alt="Scribophile writing community &amp; workshop" />
 							<p>Scribophile</p>
 						</a>
