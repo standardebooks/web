@@ -237,25 +237,23 @@ class Patron{
 				$em->Send();
 			}
 
-			// Notify admins for every new Stripe-funded patron, including returning patrons.
-			if(!$isReturning || $this->User->Payments[0]->Processor === Enums\PaymentProcessorType::Stripe){
-				$em = new QueuedEmailMessage();
-				$em->To = ACCOUNTING_EMAIL_ADDRESS;
-				$em->From = ADMIN_EMAIL_ADDRESS;
-				$em->FromName = ACCOUNTING_FROM_NAME;
-				$em->Subject = 'New Patrons Circle member';
-				try{
-					if($this->CycleType !== Enums\CycleType::Unlimited){
-						$em->Subject .= ' (' . ucfirst($this->CycleType->value) . ')';
-					}
+			// Notify admins for both first-time and returning patrons.
+			$em = new QueuedEmailMessage();
+			$em->To = ACCOUNTING_EMAIL_ADDRESS;
+			$em->From = ADMIN_EMAIL_ADDRESS;
+			$em->FromName = ACCOUNTING_FROM_NAME;
+			$em->Subject = 'New Patrons Circle member';
+			try{
+				if($this->CycleType !== Enums\CycleType::Unlimited){
+					$em->Subject .= ' (' . ucfirst($this->CycleType->value) . ')';
 				}
-				catch(Exceptions\SubscriptionNotFoundException){
-					// Leave the subject unchanged if the subscription can't be found.
-				}
-				$em->BodyHtml = Template::EmailAdminNewPatron(patron: $this, payment: $this->User->Payments[0]);
-				$em->BodyText = Template::EmailAdminNewPatronText(patron: $this, payment: $this->User->Payments[0]);;
-				$em->Send();
 			}
+			catch(Exceptions\SubscriptionNotFoundException){
+				// Leave the subject unchanged if the subscription can't be found.
+			}
+			$em->BodyHtml = Template::EmailAdminNewPatron(patron: $this, payment: $this->User->Payments[0]);
+			$em->BodyText = Template::EmailAdminNewPatronText(patron: $this, payment: $this->User->Payments[0]);;
+			$em->Send();
 		}
 	}
 
