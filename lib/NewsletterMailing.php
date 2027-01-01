@@ -208,6 +208,10 @@ class NewsletterMailing{
 	 * @throws Exceptions\EbookNotFoundException If an ebook identifier in the `BodyHtml` doesn't resolve to a real `Ebook`.
 	 */
 	protected function AddEbooksToBody(): void{
+		if(preg_match('/<table\b[^>]*\sclass\s*=\s*["\']ebooks["\']/iu', $this->BodyHtml)){
+			return;
+		}
+
 		if(!preg_match('/<div class="footer|<footer\b/ius', $this->BodyHtml)){
 			throw new Exceptions\FieldMissingException('No footer found, but a footer is required to add ebooks.');
 		}

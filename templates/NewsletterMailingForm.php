@@ -65,7 +65,7 @@ $addEbooks ??= false;
 	<input type="hidden" name="add-ebooks" value="false" />
 	<input type="checkbox" name="add-ebooks" value="true"<? if($addEbooks){ ?> checked="checked"<? } ?>/>
 	<span>Auto-include ebook carousel</span>
-	<span>If no <code>&lt;ul class="featured-ebooks"&gt;</code>, generate one before the footer.</span>
+	<span>If no <code>&lt;ul class="featured-ebooks"&gt;</code> or <code>&lt;table class="ebooks"&gt;</code>, generate one before the footer.</span>
 </label>
 <label>
 	<span>Body HTML</span>
